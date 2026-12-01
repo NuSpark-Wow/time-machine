@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Time Machine | Learn...Wow!</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lora:wght@400;600;700&family=Libre+Franklin:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3EAD3; --paper2:#FBF6E8; --paper3:#E9DDBF; --ink:#1E1B16; --ink2:#3A342A; --muted:#62594A;
+  --rule:#2B261F; --red:#9E2A2B; --red2:#7E1F20; --gold:#B8862B; --line:#CDBF9C; --green:#3D6B4F;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Lora',Georgia,serif;color:var(--ink);background:var(--paper);line-height:1.6;font-size:17px}
+h1,h2,h3,h4{font-family:'Playfair Display',Georgia,serif;margin:0;line-height:1.15}
+button,select,input,textarea{font-family:'Libre Franklin',system-ui,sans-serif}
+button{cursor:pointer}
+b,strong{font-weight:700}
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+.ui{font-family:'Libre Franklin',system-ui,sans-serif}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-top:6px double var(--rule);border-bottom:6px double var(--rule);padding:12px 4px}
+.brand h1{font-size:40px;font-weight:900;letter-spacing:.5px}
+.brand p{margin:2px 0 0;color:var(--muted);font-family:'Libre Franklin';font-weight:500;font-size:15px}
+.top-right{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:2px solid var(--ink);background:var(--paper2);color:var(--ink);padding:8px 14px;border-radius:10px;font-weight:700;font-size:15px}
+.btn:hover{background:#fff}
+.btn.dark{background:var(--ink);color:var(--paper2)}
+.btn.dark:hover{background:#3a342a}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:var(--red2)}
+.btn.small{padding:6px 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* banner */
+.banner{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:14px 0}
+.banner img,.banner .ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:2px solid var(--ink);background:var(--paper3);filter:sepia(.15)}
+.banner .ph{display:flex;align-items:center;justify-content:center;text-align:center;font:700 12px 'Libre Franklin';color:var(--muted);padding:4px}
+
+/* telegram strip */
+.telegram{font:700 15px 'Libre Franklin';letter-spacing:.4px;text-transform:uppercase;background:var(--ink);color:#F0C76A;padding:9px 14px;border-radius:6px;margin:4px 0 14px}
+.telegram:before{content:"⏳  "}
+
+/* dial / setup */
+.machine{background:var(--paper2);border:3px solid var(--ink);border-radius:16px;padding:18px;box-shadow:6px 6px 0 var(--paper3)}
+.step{border-bottom:2px dashed var(--line);padding:4px 0 16px;margin-bottom:14px}
+.step:last-of-type{border-bottom:0}
+.stephead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.num{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font:800 16px 'Libre Franklin';flex-shrink:0}
+.stephead h2{font-size:24px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.modes button{border:2px solid var(--ink);background:var(--paper);border-radius:12px;padding:12px 8px;font-weight:800;font-size:16px;color:var(--ink)}
+.modes button small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.modes button.on{background:var(--ink);color:var(--paper2)}
+.modes button.on small{color:#E9DDBF}
+.fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.field label{display:block;font:700 14px 'Libre Franklin';margin-bottom:4px}
+.field select,.field input{font-size:17px;padding:9px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+.field input.year{width:110px}
+.hint{font:500 14px 'Libre Franklin';color:var(--muted);margin:8px 0 0}
+.err{font:700 14px 'Libre Franklin';color:var(--red);margin:8px 0 0;min-height:1em}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{border:2px solid var(--ink);background:var(--paper);border-radius:12px;padding:10px;text-align:left;color:var(--ink);font-size:14px;font-weight:700;display:flex;gap:8px;align-items:flex-start;line-height:1.3}
+.chip .ic{font-size:22px;line-height:1}
+.chip small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:2px}
+.chip.on{background:var(--ink);color:var(--paper2)}
+.chip.on small{color:#E9DDBF}
+.chip .tick{margin-left:auto;font-size:16px}
+.rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qrow{display:flex;gap:8px;align-items:stretch}
+.qrow textarea,.qrow input{flex:1;font-size:17px;padding:10px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-family:'Lora',serif;resize:vertical;min-height:48px}
+.mic{border:2px solid var(--red);background:#fff;color:var(--red);border-radius:10px;width:52px;font-size:22px}
+.mic.on{background:var(--red);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.go{display:block;width:100%;margin-top:6px;padding:16px;font:800 20px 'Libre Franklin';border-radius:14px;background:var(--red);border:3px solid var(--ink);color:#fff;letter-spacing:.5px}
+.go:hover{background:var(--red2)}
+
+/* travel overlay */
+#travel{position:fixed;inset:0;background:radial-gradient(circle at center,#3a2f22 0%,#120f0b 75%);display:none;align-items:center;justify-content:center;z-index:50;color:var(--paper2);text-align:center;padding:20px}
+#travel.on{display:flex}
+.dialbig{width:200px;height:200px;border-radius:50%;border:8px solid var(--gold);margin:0 auto 18px;position:relative;box-shadow:0 0 40px rgba(184,134,43,.6);background:repeating-conic-gradient(from 0deg,#2a241c 0 10deg,#3a3226 10deg 20deg)}
+.dialbig:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:86px;background:var(--red);transform-origin:50% 100%;margin-left:-3px;margin-top:-86px;border-radius:3px;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.counter{font:900 72px 'Playfair Display';letter-spacing:2px}
+.dest{font:700 18px 'Libre Franklin';color:#E9DDBF;margin-top:6px}
+
+/* paper */
+#paper{display:none;margin-top:10px}
+#paper.on{display:block}
+.controls{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:2px solid var(--rule);padding:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.controls .sep{flex:1}
+.reader{font:700 13px 'Libre Franklin';display:flex;align-items:center;gap:6px}
+.reader select{font:700 14px 'Libre Franklin';padding:6px 8px;border:2px solid var(--ink);border-radius:10px;background:var(--paper2)}
+.btn.speak{border-color:var(--red);color:var(--red);background:#fff}
+.btn.speak:hover{background:var(--red);color:#fff}
+.sheet{background:var(--paper2);border:1px solid var(--line);box-shadow:0 3px 14px rgba(0,0,0,.12);padding:22px 26px;margin-top:12px;background-image:linear-gradient(rgba(255,255,255,.35),rgba(0,0,0,.02))}
+.masthead{text-align:center;border-bottom:4px double var(--rule);padding-bottom:8px}
+.masthead .tiny{display:flex;justify-content:space-between;font:700 12.5px 'Libre Franklin';text-transform:uppercase;letter-spacing:1px;color:var(--ink2);border-bottom:1px solid var(--rule);padding-bottom:6px;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.masthead h2{font-size:58px;font-weight:900;letter-spacing:1px}
+.masthead .dateline{font:700 15px 'Libre Franklin';border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:5px 0;margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.welcome{font-size:19px;margin:14px 0 6px;text-align:center;font-style:italic}
+.bigpic{border:2px solid var(--rule);padding:10px 14px;margin:10px 0;background:var(--paper)}
+.bigpic h3{font-size:20px;margin-bottom:4px}
+.note{display:flex;gap:10px;align-items:flex-start;background:#FFF9E6;border:1px dashed var(--gold);border-radius:8px;padding:8px 12px;font:500 14px 'Libre Franklin';color:var(--ink2);margin:10px 0}
+.badge{display:inline-block;font:800 11.5px 'Libre Franklin';text-transform:uppercase;letter-spacing:.6px;padding:3px 8px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.badge.strong{color:var(--green)}
+.badge.some{color:var(--gold)}
+.badge.limited{color:var(--red)}
+.sections{display:grid;grid-template-columns:repeat(2,1fr);gap:0 26px;margin-top:10px}
+.sec{border-top:3px solid var(--rule);padding:12px 0 18px;min-width:0}
+.sec.wide{grid-column:1/-1}
+.sechead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sechead h3{font-size:28px;font-weight:900}
+.kicker{font:800 12px 'Libre Franklin';text-transform:uppercase;letter-spacing:1.5px;color:var(--red)}
+.intro{font-style:italic;color:var(--ink2);margin:0 0 8px}
+.story{margin-bottom:12px}
+.story h4{font-size:21px;margin-bottom:4px}
+.story p{margin:0;text-align:justify;hyphens:auto}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pair>div{min-width:0}
+.pair .side{font:800 14px 'Libre Franklin';text-transform:uppercase;letter-spacing:1px;background:var(--ink);color:var(--paper2);padding:4px 10px;display:inline-block;margin-bottom:8px}
+.pair>div+div{border-left:1px solid var(--rule);padding-left:20px}
+.oldtimer{display:flex;gap:10px;background:var(--paper);border-left:5px solid var(--gold);padding:10px 12px;margin:10px 0;border-radius:0 8px 8px 0}
+.oldtimer .av{width:44px;height:44px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font:900 16px 'Playfair Display';color:#fff}
+.oldtimer .who{font:800 13px 'Libre Franklin';color:var(--ink2)}
+.oldtimer q{font-style:italic;quotes:"\201C" "\201D"}
+.wordbox{border:2px solid var(--ink);padding:8px 12px;margin:10px 0;background:#fff;font-size:15px}
+.wordbox h5{margin:0 0 4px;font:800 13px 'Libre Franklin';text-transform:uppercase;letter-spacing:1px}
+.wordbox div{margin:2px 0}
+.dyk{background:var(--ink);color:var(--paper2);padding:10px 12px;margin:10px 0;font-size:15.5px}
+.dyk b:first-child{color:#F0C76A}
+.prices{border:3px double var(--rule);padding:10px 12px;margin:12px 0;background:#fff}
+.prices h5{margin:0 0 6px;font:900 22px 'Playfair Display';text-align:center}
+.prices .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.prices .it{border:1px dashed var(--line);padding:6px;text-align:center;font-size:14px}
+.prices .it b{display:block;font:900 20px 'Playfair Display';color:var(--red)}
+.prices .earn{font-size:14px;text-align:center;margin-top:8px;font-style:italic}
+.wore{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.wore div{border:1px solid var(--rule);padding:8px;font-size:14.5px;background:var(--paper)}
+.wore b{display:block;font:800 13px 'Libre Franklin';text-transform:uppercase;letter-spacing:.8px}
+.nophone{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nophone div{border:2px solid var(--rule);padding:10px;background:var(--paper)}
+.nophone .nope{font:800 15px 'Libre Franklin';display:block;margin-bottom:4px}
+.nophone .nope:before{content:"✗ ";color:var(--red)}
+.goodtimes{columns:2;column-gap:20px;margin:10px 0;padding-left:20px}
+.goodtimes li{margin-bottom:4px;break-inside:avoid}
+.deeper{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.deeper span{font:800 12.5px 'Libre Franklin';text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.deeper button{border:1.5px solid var(--red);color:var(--red);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13.5px}
+.deeper button:hover{background:var(--red);color:#fff}
+.srcline{font:500 13px 'Libre Franklin';color:var(--muted);margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.loading{padding:20px 0}
+.loading .bar{height:14px;background:linear-gradient(90deg,var(--paper3),#f7efda,var(--paper3));background-size:200% 100%;animation:shimmer 1.4s infinite;margin:8px 0;border-radius:3px}
+@keyframes shimmer{to{background-position:-200% 0}}
+.loading p{font:700 14px 'Libre Franklin';color:var(--muted);margin:0}
+.secerr{font:700 14px 'Libre Franklin';color:var(--red)}
+.reading{background:#FFF1B8 !important;outline:2px solid var(--gold)}
+
+/* then vs now */
+#compare{display:none;border-top:6px double var(--rule);margin-top:14px;padding-top:12px}
+#compare.on{display:block}
+.cmprow{display:grid;grid-template-columns:1fr 220px;gap:20px;align-items:center;border-bottom:1px dashed var(--line);padding:14px 0}
+.clip{background:#EFE3C4;border:1px solid #c9b88e;padding:12px 14px;transform:rotate(-.6deg);box-shadow:2px 3px 0 rgba(0,0,0,.12);font-size:15.5px}
+.clip h4{font-size:19px;margin-bottom:2px}
+.clip .when{font:800 11.5px 'Libre Franklin';text-transform:uppercase;letter-spacing:1px;color:var(--red)}
+.phone{width:200px;margin:0 auto;background:#111;border-radius:30px;padding:10px 8px;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:'Libre Franklin',system-ui,sans-serif}
+.phone .notch{width:70px;height:16px;background:#000;border-radius:0 0 10px 10px;margin:-10px auto 6px}
+.phone .screen{background:linear-gradient(#f7f8fb,#e9edf5);border-radius:20px;padding:10px 9px;min-height:180px}
+.phone .status{display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#333;margin-bottom:8px}
+.phone .app{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12px;color:#1a3d8f;margin-bottom:6px}
+.phone .app .ai{font-size:18px}
+.phone .msg{background:#fff;border-radius:12px;padding:8px;font-size:12px;line-height:1.4;color:#222;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.phone .now{font-size:10px;font-weight:800;color:#1a73e8;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+
+/* ask */
+.ask{border-top:6px double var(--rule);margin-top:14px;padding-top:12px}
+.answer{background:#fff;border:2px solid var(--rule);padding:12px 14px;margin-top:10px}
+.choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.choices button{border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:6px 12px;font-weight:700}
+
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(20,16,10,.6);display:none;z-index:40;padding:20px;overflow:auto}
+#modal.on{display:block}
+.mbox{max-width:780px;margin:20px auto;background:var(--paper2);border:3px solid var(--ink);border-radius:8px;padding:20px 24px;position:relative}
+.mbox .close{position:absolute;right:12px;top:12px}
+.mbox h3{font-size:30px;font-weight:900;margin:6px 70px 10px 0}
+.mbox p{text-align:justify}
+.picture{background:var(--ink);color:var(--paper2);padding:10px 12px;font-style:italic;margin:10px 0}
+.foot{text-align:center;font:500 13px 'Libre Franklin';color:var(--muted);margin:22px 0 10px}
+
+@media (max-width:860px){
+  .banner{grid-template-columns:repeat(4,1fr)}
+  .chips{grid-template-columns:repeat(2,1fr)}
+  .sections{grid-template-columns:1fr}
+  .prices .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  .controls{position:static}
+  .wrap{padding:12px}
+  .brand h1{font-size:30px}
+  .modes button{font-size:14px;padding:10px 4px}
+  .chips{grid-template-columns:1fr}
+  .sheet{padding:14px 14px}
+  .masthead h2{font-size:34px}
+  .pair{grid-template-columns:1fr}
+  .pair>div+div{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:10px}
+  .wore,.nophone{grid-template-columns:1fr}
+  .goodtimes{columns:1}
+  .cmprow{grid-template-columns:1fr}
+  .story p{text-align:left}
+  .counter{font-size:52px}
+  .mbox{padding:16px}
+  .mbox h3{font-size:24px}
+}
+@media print{
+  .top,.banner,.host,#setup,.controls,.deeper,.ask,.noprint,#modal,#travel,.foot{display:none !important}
+  body{background:#fff}
+  .sheet{box-shadow:none;border:0;padding:0}
+  .sec{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>The Time Machine</h1>
+      <p>Pick a day, a month or a year. Read the paper. Feel what life was like.</p>
+    </div>
+    <div class="top-right">
+      <button class="btn dark small" onclick="backToStart()">Back to Start</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="telegram" id="say">Set the dials, climb aboard, and read the newspaper from the day you land.</div>
+
+  <!-- SETUP -->
+  <section id="setup" class="machine">
+    <div class="step">
+      <div class="stephead"><div class="num">1</div><h2>When do you want to go?</h2></div>
+      <div class="modes" role="group" aria-label="Pick how to travel">
+        <button id="mDay" onclick="setMode('day')">A Day<small>like a birthday</small></button>
+        <button id="mMonth" onclick="setMode('month')">A Month<small>month and year</small></button>
+        <button id="mYear" class="on" onclick="setMode('year')">A Year<small>the whole year</small></button>
+      </div>
+      <div class="fields">
+        <div class="field" id="fMonth" style="display:none"><label for="selMonth">Month</label><select id="selMonth"></select></div>
+        <div class="field" id="fDay" style="display:none"><label for="selDay">Day</label><select id="selDay"></select></div>
+        <div class="field"><label for="inYear">Year</label><input id="inYear" class="year" type="number" inputmode="numeric" min="1" max="2025" value="1955"></div>
+        <div class="field" id="fEra"><label for="selEra">Era</label><select id="selEra"><option value="AD">AD</option><option value="BC">BC</option></select></div>
+      </div>
+      <p class="hint" id="whenHint"></p>
+      <p class="err" id="whenErr"></p>
+    </div>
+
+    <div class="step">
+      <div class="stephead"><div class="num">2</div><h2>Where do you want to land?</h2></div>
+      <div class="fields">
+        <div class="field"><label for="selPlace">Country</label><select id="selPlace" onchange="placeChange()"></select></div>
+        <div class="field" id="fOther" style="display:none;flex:1;min-width:220px"><label for="inOther">Type a country, empire or civilization</label><input id="inOther" type="text" maxlength="80" style="width:100%"></div>
+      </div>
+      <p class="hint">Examples: Ancient Rome, Ancient Egypt, the Aztec Empire, Colonial America. We cover the whole country, not one town.</p>
+    </div>
+
+    <div class="step">
+      <div class="stephead"><div class="num">3</div><h2>Pick the sections for your paper</h2></div>
+      <div class="rowbtns"><button class="btn small" onclick="allSections(true)">Select all</button><button class="btn small" onclick="allSections(false)">Clear</button></div>
+      <div class="chips" id="chips"></div>
+      <p class="err" id="secErr"></p>
+    </div>
+
+    <div class="step">
+      <div class="stephead"><div class="num">4</div><h2>Anything special you want to know? <span style="font:500 15px 'Libre Franklin';color:var(--muted)">(optional)</span></h2></div>
+      <p class="hint" style="margin:0 0 6px">Example: What did kids do after school? or How much was a car?</p>
+      <div class="qrow">
+        <textarea id="inQ" rows="2" maxlength="400" aria-label="Your own question"></textarea>
+        <button class="mic" id="micQ" onclick="toggleMic('inQ','micQ')" title="Speak your question" aria-label="Speak your question">🎤</button>
+      </div>
+    </div>
+
+    <button class="go" onclick="startTrip()">⏳ Start the Time Machine</button>
+  </section>
+
+  <!-- PAPER -->
+  <section id="paper">
+    <div class="controls ui">
+      <label class="reader">Newsreader
+        <select id="selReader" onchange="setReader(this.value)"><option value="thomas">Thomas</option><option value="max">Max</option><option value="emily">Emily</option><option value="patti">Patti</option></select>
+      </label>
+      <button class="btn small dark" onclick="listen('frontTop')">🔊 <span class="listenLbl">Listen</span> to the front page</button>
+      <button class="btn small" id="pauseBtn" onclick="pauseRead()">Pause</button>
+      <button class="btn small" onclick="stopRead()">Stop</button>
+      <button class="btn small" onclick="restartRead()">Restart</button>
+      <span class="sep"></span>
+      <button class="btn small red" onclick="openCompare()">📱 Then vs. Now</button>
+      <button class="btn small" onclick="copyForAI(this)">Copy for another AI</button>
+      <button class="btn small" onclick="window.print()">🖨 Print</button>
+      <button class="btn small dark" onclick="backToStart()">Back to Start</button>
+    </div>
+
+    <article class="sheet" id="sheet">
+      <div class="masthead">
+        <div class="tiny"><span id="mhEdition">Special Edition</span><span id="mhPlace"></span><span id="mhPrice"></span></div>
+        <h2>The Time Machine Gazette</h2>
+        <div class="dateline"><span id="mhDate"></span><span id="mhWeather"></span></div>
+      </div>
+      <div id="frontTop"><div class="loading"><p>Setting the type...</p><div class="bar"></div><div class="bar"></div></div></div>
+      <div class="sections" id="sections"></div>
+      <div id="readerQ"></div>
+
+      <div id="compare" class="noprint-off">
+        <div class="sechead"><div><div class="kicker">Special feature</div><h3>Then vs. Now</h3></div><div><button class="btn small speak noprint" onclick="listen('compareBody')">🔊 Hear it</button> <button class="btn small noprint" onclick="closeCompare()">Close</button></div></div>
+        <div id="compareBody"></div>
+      </div>
+
+      <div class="ask">
+        <div class="kicker">Ask the Editor</div>
+        <h3 style="font-size:24px;margin-bottom:6px">Got a question about this time?</h3>
+        <p class="hint" style="margin:0 0 6px">Example: What did a gallon of milk cost? or What games did kids play?</p>
+        <div class="qrow">
+          <input id="inAsk" type="text" maxlength="400" aria-label="Ask the editor" onkeydown="if(event.key==='Enter')askEditor()">
+          <button class="mic" id="micAsk" onclick="toggleMic('inAsk','micAsk')" title="Speak your question" aria-label="Speak your question">🎤</button>
+          <button class="btn red" onclick="askEditor()">Ask</button>
+        </div>
+        <div id="askOut"></div>
+      </div>
+    </article>
+  </section>
+
+  <p class="foot">The Time Machine is a Learn...Wow! experience. Old-timers are made-up characters. AI can make mistakes, so check important facts.</p>
+</div>
+
+<div id="travel" aria-live="polite">
+  <div>
+    <div class="dialbig"></div>
+    <div class="counter" id="counter">2026</div>
+    <div class="dest" id="dest"></div>
+  </div>
+</div>
+
+<div id="modal" onclick="if(event.target.id==='modal')closeModal()">
+  <div class="mbox" id="mbox"></div>
+</div>
+
+<script>
+const API = '/api/timemachine';
+const $ = id => document.getElementById(id);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MAX_YEAR = 2025;
+const BANNER = [
+  ['banner-1.jpg','A family around the radio'],['banner-2.jpg','Watching TV together'],['banner-3.jpg','A busy city street'],['banner-4.jpg','Life on the farm'],
+  ['banner-5.jpg','The factory floor'],['banner-6.jpg','The office typing pool'],['banner-7.jpg','Kids at play'],['banner-8.jpg','A night at the drive-in']
+];
+const SECTIONS = [
+  {id:'headlines', ic:'📰', name:'Front Page Headlines', sub:'Government, war, big events'},
+  {id:'science', ic:'💡', name:'Science, Tech & Inventions', sub:'New machines and discoveries'},
+  {id:'popculture', ic:'🎬', name:'Pop Culture & Fun', sub:'Sports, movies, theater, music'},
+  {id:'health', ic:'🩺', name:'Health & Medicine', sub:'Doctors, medicine, staying well'},
+  {id:'everyday', ic:'🏙️', name:'Everyday Living', sub:'City vs. Country, plus prices'},
+  {id:'work', ic:'🏭', name:'Work & Business', sub:'Office vs. Factory'},
+  {id:'family', ic:'👨‍👩‍👧', name:'Family Life & Going Out', sub:'Home, kids, clothes, nights out'},
+  {id:'nophones', ic:'📵', name:'No Cell Phones? No Problem!', sub:'What they didn\'t have'}
+];
+const PLACES = ['United States','Canada','Mexico','Brazil','Argentina','United Kingdom','Ireland','France','Germany','Italy','Spain','Netherlands','Sweden','Poland','Russia','Greece','Turkey','Israel','Egypt','Nigeria','Kenya','South Africa','India','China','Japan','South Korea','Philippines','Australia'];
+const NARR = {
+  'Grandma Rose':{c:'#9E2A2B',i:'GR',pitch:1.0,rate:.9,v:0},
+  'Grandpa Walt':{c:'#3D6B4F',i:'GW',pitch:.75,rate:.88,v:1},
+  'Miss Hattie':{c:'#6B4C8A',i:'MH',pitch:1.1,rate:.9,v:2},
+  'Mr. Ray':{c:'#2F5A7A',i:'MR',pitch:.85,rate:.9,v:3}
+};
+
+let mode='year', picked=new Set(SECTIONS.map(s=>s.id));
+let trip=null, edition=null, secData={}, compareData=null, tripId=0;
+
+function say(t){ $('say').textContent=t; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function md(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); }
+function arr(a){ return Array.isArray(a)?a:[]; }
+
+/* ---------- setup ---------- */
+function buildSetup(){
+  $('banner').innerHTML=BANNER.map(([src,alt])=>`<img src="${src}" alt="${esc(alt)}" onerror="this.outerHTML='<div class=&quot;ph&quot;>${esc(alt)}</div>'">`).join('');
+  $('selMonth').innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+  $('selMonth').onchange=fillDays; $('inYear').oninput=fillDays;
+  fillDays();
+  $('selPlace').innerHTML=PLACES.map(p=>`<option>${p}</option>`).join('')+'<option value="__other">Somewhere else (type it)</option>';
+  renderChips(); setMode('year');
+}
+function fillDays(){
+  const m=+$('selMonth').value||1, y=+$('inYear').value||2000, keep=+$('selDay').value||1;
+  const n=new Date(2000,m,0).getDate() + ((m===2 && ((y%4===0&&y%100!==0)||y%400===0))?0:(m===2?-1:0));
+  $('selDay').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+  $('selDay').value=Math.min(keep,n);
+}
+function setMode(m){
+  mode=m;
+  ['Day','Month','Year'].forEach(k=>$('m'+k).classList.toggle('on',k.toLowerCase()===m));
+  $('fMonth').style.display=m==='year'?'none':'';
+  $('fDay').style.display=m==='day'?'':'none';
+  $('fEra').style.display=m==='year'?'':'none';
+  if(m!=='year') $('selEra').value='AD';
+  $('whenHint').textContent = m==='day' ? 'A Day works from 1800 to 2025, when daily records are good enough.'
+    : m==='month' ? 'A Month works from 1500 to 2025.'
+    : 'A Year can go way back, even to ancient times (pick BC). The further back you go, the fewer records there are.';
+  $('whenErr').textContent=''; fillDays();
+}
+function placeChange(){ $('fOther').style.display=$('selPlace').value==='__other'?'':'none'; }
+function renderChips(){
+  $('chips').innerHTML=SECTIONS.map(s=>`<button class="chip ${picked.has(s.id)?'on':''}" onclick="toggleSec('${s.id}')" aria-pressed="${picked.has(s.id)}"><span class="ic">${s.ic}</span><span>${esc(s.name)}<small>${esc(s.sub)}</small></span><span class="tick">${picked.has(s.id)?'✓':''}</span></button>`).join('');
+}
+function toggleSec(id){ picked.has(id)?picked.delete(id):picked.add(id); renderChips(); $('secErr').textContent=''; }
+function allSections(on){ picked=new Set(on?SECTIONS.map(s=>s.id):[]); renderChips(); }
+
+function readTrip(){
+  const y=parseInt($('inYear').value,10), era=$('selEra').value;
+  if(!y||y<1) return {err:'Type a year first.'};
+  if(era==='AD' && y>MAX_YEAR) return {err:'The Time Machine only goes backward. Pick '+MAX_YEAR+' or earlier.'};
+  if(era==='BC' && y>4000) return {err:'Let\'s keep it to 4000 BC or later.'};
+  if(mode==='day' && (y<1800)) return {err:'For a single day, pick a year from 1800 on. Try A Month or A Year for earlier times.'};
+  if(mode==='month' && (y<1500)) return {err:'For a month, pick a year from 1500 on. Try A Year for earlier times.'};
+  let place=$('selPlace').value;
+  if(place==='__other'){ place=$('inOther').value.trim(); if(!place) return {err:'Type where you want to land.'}; }
+  const m=+$('selMonth').value, d=+$('selDay').value;
+  let label = era==='BC' ? y+' BC' : String(y);
+  if(mode==='month') label=MONTHS[m-1]+' '+label;
+  if(mode==='day'){
+    const dt=new Date(2000,0,1); dt.setFullYear(y,m-1,d);
+    const wd=dt.toLocaleDateString('en-US',{weekday:'long'});
+    label=wd+', '+MONTHS[m-1]+' '+d+', '+y;
+  }
+  return {when:{mode,year:y,era,month:m,day:d}, place, label, sortYear: era==='BC'?-y:y};
+}
+
+/* ---------- api ---------- */
+async function api(payload){
+  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({when:trip&&trip.when, place:trip&&trip.place},payload))});
+  let data={}; try{ data=await r.json(); }catch(e){}
+  if(!r.ok) throw new Error(data.error||'Something went wrong. Try again.');
+  return data;
+}
+
+/* ---------- trip ---------- */
+function startTrip(){
+  const t=readTrip();
+  if(t.err){ $('whenErr').textContent=t.err; $('whenErr').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  if(!picked.size){ $('secErr').textContent='Pick at least one section for your paper.'; return; }
+  trip=t; trip.sections=SECTIONS.filter(s=>picked.has(s.id)).map(s=>s.id); trip.question=$('inQ').value.trim();
+  edition=null; secData={}; compareData=null; const myTrip=++tripId;
+  stopRead();
+  // travel animation
+  $('dest').textContent='Destination: '+t.label+' · '+t.place;
+  $('travel').classList.add('on');
+  const from=new Date().getFullYear(), to=t.sortYear, start=performance.now(), dur=2400;
+  (function tick(now){
+    const p=Math.min(1,(now-start)/dur), e=1-Math.pow(1-p,3), v=Math.round(from+(to-from)*e);
+    $('counter').textContent = v<1 ? (Math.abs(v)||1)+' BC' : v;
+    if(p<1) requestAnimationFrame(tick); else setTimeout(()=>{ $('travel').classList.remove('on'); showPaper(myTrip); },500);
+  })(start);
+}
+
+function showPaper(myTrip){
+  $('setup').style.display='none'; $('paper').classList.add('on');
+  $('mhDate').textContent=trip.label; $('mhPlace').textContent=trip.place; $('mhPrice').textContent='';
+  $('mhEdition').textContent=(mode==='day'?'Morning Edition':mode==='month'?'Month in Review':'Year in Review');
+  $('mhWeather').textContent='';
+  $('frontTop').innerHTML=loadingHTML('Setting the type...');
+  $('sections').innerHTML=trip.sections.map(id=>`<div class="sec ${['everyday','work','nophones'].includes(id)?'wide':''}" id="sec-${id}">${loadingHTML('Printing '+secName(id)+'...')}</div>`).join('');
+  $('readerQ').innerHTML=''; $('askOut').innerHTML=''; $('compare').classList.remove('on'); $('compareBody').innerHTML='';
+  window.scrollTo({top:$('paper').offsetTop-4,behavior:'smooth'});
+  say('You have arrived: '+trip.label+'. The paper is coming off the press. Tap 🔊 on any section and your newsreader will read it to you.');
+  // masthead
+  api({action:'edition'}).then(d=>{ if(myTrip!==tripId) return; edition=d; renderFront(d); })
+    .catch(e=>{ if(myTrip!==tripId) return; $('frontTop').innerHTML=`<p class="secerr">${esc(e.message)} <button class="btn small" onclick="retryFront()">Try again</button></p>`; });
+  // sections, 3 at a time
+  const queue=trip.sections.slice(); let running=0;
+  const next=()=>{ while(running<3 && queue.length){ const id=queue.shift(); running++; loadSection(id,myTrip).finally(()=>{running--; next();}); } };
+  next();
+  if(trip.question) askReader(trip.question,myTrip);
+}
+function secName(id){ const s=SECTIONS.find(x=>x.id===id); return s?s.name:id; }
+function loadingHTML(t){ return `<div class="loading"><p>${esc(t)}</p><div class="bar"></div><div class="bar" style="width:85%"></div><div class="bar" style="width:70%"></div></div>`; }
+function retryFront(){ const my=tripId; $('frontTop').innerHTML=loadingHTML('Setting the type...'); api({action:'edition'}).then(d=>{ if(my!==tripId)return; edition=d; renderFront(d); }).catch(e=>{ $('frontTop').innerHTML=`<p class="secerr">${esc(e.message)} <button class="btn small" onclick="retryFront()">Try again</button></p>`; }); }
+
+async function loadSection(id,myTrip){
+  const el=$('sec-'+id);
+  try{
+    const d=await api({action:'section',section:id});
+    if(myTrip!==tripId) return;
+    secData[id]=d; el.innerHTML=renderSection(d);
+  }catch(e){
+    if(myTrip!==tripId) return;
+    el.innerHTML=`<div class="sechead"><h3>${esc(secName(id))}</h3></div><p class="secerr">${esc(e.message)} <button class="btn small" onclick="retrySection('${id}')">Try again</button></p>`;
+  }
+}
+function retrySection(id){ $('sec-'+id).innerHTML=loadingHTML('Printing '+secName(id)+'...'); loadSection(id,tripId); }
+
+/* ---------- render ---------- */
+function confBadge(c){
+  const map={strong:['strong','✔ Well documented'],some:['some','≈ Some details estimated'],limited:['limited','! Limited records']};
+  const m=map[c]||map.some; return `<span class="badge ${m[0]}">${m[1]}</span>`;
+}
+function renderFront(d){
+  if(d.paperPrice) $('mhPrice').textContent='Price: '+d.paperPrice;
+  if(d.weather) $('mhWeather').textContent=d.weather;
+  $('frontTop').innerHTML=`
+    <p class="welcome" data-read>${md(d.welcome)}</p>
+    ${d.placeNote?`<div class="note" data-read><span>🗺️</span><span>${md(d.placeNote)}</span></div>`:''}
+    ${d.oldNewspaper?`<div class="note" data-read><span>📜</span><span>Newspapers had not been invented yet, so this is the paper they <i>would</i> have read.</span></div>`:''}
+    <div class="bigpic"><div class="kicker">The big picture</div><p style="margin:2px 0 0" data-read>${md(d.bigPicture)}</p></div>
+    <div class="note"><span>🔎</span><span><b>How sure are we?</b> ${confBadge(d.confidence)} ${md(d.sourceNote)} Details depend on the records that survive, and the further back you go, the thinner they get.</span></div>`;
+}
+function stories(list){ return arr(list).map(s=>`<div class="story"><h4 data-read>${md(s.headline)}</h4><p data-read>${md(s.body)}</p></div>`).join(''); }
+function oldTimer(o){
+  if(!o||!o.quote) return '';
+  const n=NARR[o.name]?o.name:'Grandma Rose', c=NARR[n];
+  return `<div class="oldtimer"><div class="av" style="background:${c.c}">${c.i}</div><div><div class="who">${esc(n)} remembers</div><q data-read data-voice="${esc(n)}">${md(o.quote)}</q></div></div>`;
+}
+function wordBox(list){
+  list=arr(list).filter(w=>w&&w.term); if(!list.length) return '';
+  return `<div class="wordbox"><h5>📖 Word Box</h5>${list.map(w=>`<div><b>${esc(w.term)}:</b> ${md(w.meaning)}</div>`).join('')}</div>`;
+}
+function deeperChips(d){
+  const list=arr(d.deeper).slice(0,4); if(!list.length) return '';
+  return `<div class="deeper"><span>Dig deeper:</span>${list.map(t=>`<button onclick="openDeeper('${d.id}',this.textContent)">${esc(t)}</button>`).join('')}</div>`;
+}
+function srcLine(d){ return `<div class="srcline">${confBadge(d.confidence)}<span>${md(d.sourceNote||'')}</span></div>`; }
+function head(d){ const s=SECTIONS.find(x=>x.id===d.id)||{}; return `<div class="sechead"><div><div class="kicker">${s.ic||''} ${esc(s.sub||'')}</div><h3 data-read>${esc(d.title)}</h3></div><button class="btn small speak noprint" onclick="listen('sec-${d.id}')" title="Hear this section">🔊 Hear it</button></div>`; }
+
+function renderSection(d){
+  let h=head(d);
+  if(d.intro) h+=`<p class="intro" data-read>${md(d.intro)}</p>`;
+  if(d.kind==='pair'){
+    const side=x=>x?`<div><span class="side" data-read>${esc(x.label)}</span>${stories(x.stories)}</div>`:'<div></div>';
+    h+=`<div class="pair">${side(d.left)}${side(d.right)}</div>`;
+    if(arr(d.prices).length){
+      h+=`<div class="prices"><h5>What Things Cost</h5><div class="grid">${arr(d.prices).slice(0,8).map(p=>`<div class="it"><b>${esc(p.price)}</b>${esc(p.item)}${p.note?`<div style="font-size:12px;color:var(--muted)">${esc(p.note)}</div>`:''}</div>`).join('')}</div>${d.earnings?`<div class="earn" data-read>${md(d.earnings)}</div>`:''}<div class="earn" style="font-style:normal;color:var(--muted)">Prices are about, and changed from place to place.</div></div>`;
+    }
+  } else if(d.kind==='family'){
+    h+=stories(d.stories);
+    if(d.wore) h+=`<div class="kicker" style="margin-top:6px">👗 What people wore</div><div class="wore"><div><b>Women &amp; girls</b><span data-read>${md(d.wore.women)}</span></div><div><b>Men &amp; boys</b><span data-read>${md(d.wore.men)}</span></div><div><b>Kids</b><span data-read>${md(d.wore.kids)}</span></div></div>`;
+  } else if(d.kind==='nophones'){
+    h+=`<div class="nophone">${arr(d.didntHave).slice(0,6).map(x=>`<div><span class="nope" data-read>${esc(x.thing)}</span><span data-read>${md(x.instead)}</span></div>`).join('')}</div>`;
+    if(arr(d.goodTimes).length) h+=`<div class="kicker" style="margin-top:12px">😊 And they still had a good time</div><ul class="goodtimes">${arr(d.goodTimes).map(g=>`<li data-read>${md(g)}</li>`).join('')}</ul>`;
+    if(d.lesson) h+=`<p class="intro" data-read>${md(d.lesson)}</p>`;
+  } else {
+    h+=stories(d.stories);
+    if(d.didYouKnow) h+=`<div class="dyk"><b>Did you know?</b> <span data-read>${md(d.didYouKnow)}</span></div>`;
+  }
+  h+=oldTimer(d.oldTimer)+wordBox(d.wordBox)+deeperChips(d)+srcLine(d);
+  return h;
+}
+
+/* ---------- dig deeper ---------- */
+function sectionText(id){ const el=$('sec-'+id); return el?el.innerText.slice(0,3500):''; }
+async function openDeeper(id,topic,ctx){
+  stopRead();
+  const title=(secData[id]&&secData[id].title)||secName(id);
+  $('mbox').innerHTML=`<button class="btn small dark close" onclick="closeModal()">Close</button><div class="kicker">${esc(title)} · Dig deeper</div><h3>${esc(topic)}</h3>${loadingHTML('Our reporter is on the story...')}`;
+  $('modal').classList.add('on'); $('modal').scrollTop=0;
+  try{
+    const d=await api({action:'deeper',topic,sectionTitle:title,context:ctx||sectionText(id)});
+    const more=arr(d.more).slice(0,2);
+    $('mbox').innerHTML=`<button class="btn small dark close" onclick="closeModal()">Close</button>
+      <div class="controls ui" style="position:static;border:0;padding:0 0 6px"><button class="btn small dark" onclick="listen('mbox')">🔊 Hear this story</button><button class="btn small" onclick="pauseRead()">Pause</button><button class="btn small" onclick="stopRead()">Stop</button><button class="btn small" onclick="restartRead()">Restart</button></div>
+      <div class="kicker">${esc(title)} · Dig deeper</div><h3 data-read>${md(d.headline||topic)}</h3>
+      ${arr(d.paragraphs).map(p=>`<p data-read>${md(p)}</p>`).join('')}
+      ${d.picture?`<div class="picture"><b>If you were standing there:</b> <span data-read>${md(d.picture)}</span></div>`:''}
+      ${oldTimer(d.oldTimer)}${wordBox(d.wordBox)}
+      ${more.length?`<div class="deeper"><span>Keep digging:</span>${more.map(t=>`<button onclick="openDeeper('${id}',this.textContent,deeperCtx())">${esc(t)}</button>`).join('')}</div>`:''}
+      <div class="srcline">${confBadge(d.confidence)}<span>${md(d.sourceNote||'')}</span></div>
+      <div style="margin-top:12px"><button class="btn small" onclick="copyForAI(this,'mbox')">Copy for another AI</button> <button class="btn small dark" onclick="closeModal()">Close</button></div>`;
+  }catch(e){
+    $('mbox').innerHTML=`<button class="btn small dark close" onclick="closeModal()">Close</button><h3>${esc(topic)}</h3><p class="secerr">${esc(e.message)}</p><button class="btn small" onclick="openDeeper('${id}',${JSON.stringify(topic).replace(/"/g,'&quot;')})">Try again</button>`;
+  }
+}
+function deeperCtx(){ return $('mbox').innerText.slice(0,3000); }
+function closeModal(){ stopRead(); $('modal').classList.remove('on'); }
+
+/* ---------- then vs now ---------- */
+async function openCompare(){
+  if(!trip) return;
+  $('compare').classList.add('on');
+  $('compare').scrollIntoView({behavior:'smooth',block:'start'});
+  if(compareData) return;
+  const my=tripId;
+  $('compareBody').innerHTML=loadingHTML('Lining up then and now...');
+  try{
+    const d=await api({action:'compare'}); if(my!==tripId) return;
+    compareData=d; renderCompare(d);
+  }catch(e){ $('compareBody').innerHTML=`<p class="secerr">${esc(e.message)} <button class="btn small" onclick="compareData=null;openCompare()">Try again</button></p>`; }
+}
+function renderCompare(d){
+  const short=trip.label.replace(/^\w+, /,'');
+  $('compareBody').innerHTML=`<p class="intro" data-read>${md(d.intro)}</p>`+arr(d.rows).slice(0,8).map(r=>`
+    <div class="cmprow">
+      <div class="clip"><div class="when">Then · ${esc(short)}</div><h4 data-read>${esc(r.icon||'')} ${esc(r.topic)}</h4><p style="margin:2px 0 0" data-read>${md(r.then)}</p></div>
+      <div class="phone" aria-label="Today, on a phone"><div class="notch"></div><div class="screen">
+        <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="app"><span class="ai">${esc(r.icon||'📱')}</span>${esc(r.app||'Today')}</div>
+        <div class="msg"><div class="now">Now · 2026</div><span data-read>${md(r.now)}</span></div>
+      </div></div>
+    </div>`).join('')+(d.takeaway?`<div class="bigpic" style="margin-top:12px"><div class="kicker">The takeaway</div><p style="margin:2px 0 0" data-read>${md(d.takeaway)}</p></div>`:'');
+}
+function closeCompare(){ $('compare').classList.remove('on'); }
+
+/* ---------- questions ---------- */
+function editionText(){ return $('sheet').innerText.replace(/Ask the Editor[\s\S]*$/,'').slice(0,4500); }
+function answerHTML(d,label){
+  if(d.clarify) return `<div class="answer"><p><b>${esc(d.clarify)}</b></p><div class="choices">${arr(d.choices).map(c=>`<button onclick="clarifyPick(this,'${label}')">${esc(c)}</button>`).join('')}</div></div>`;
+  const aid='ans-'+label; return `<div class="answer" id="${aid}"><button class="btn small speak noprint" style="float:right" onclick="listen('${aid}')">🔊 Hear it</button><div class="kicker">${label==='reader'?'Reader\'s Question':'The Editor answers'}</div><h4 style="font-size:22px" data-read>${md(d.headline)}</h4>${arr(d.paragraphs).map(p=>`<p data-read>${md(p)}</p>`).join('')}${wordBox(d.wordBox)}
+    ${arr(d.followups).length?`<div class="deeper"><span>Ask next:</span>${arr(d.followups).map(q=>`<button onclick="followUp(this.textContent)">${esc(q)}</button>`).join('')}</div>`:''}
+    <div class="srcline">${confBadge(d.confidence)}<span>${md(d.sourceNote||'')}</span></div></div>`;
+}
+let lastQ={reader:'',editor:''};
+async function askReader(q,my){
+  lastQ.reader=q;
+  $('readerQ').innerHTML=`<div class="sec wide">${loadingHTML('Answering your question...')}</div>`;
+  try{ const d=await api({action:'ask',question:q,context:''}); if(my!==tripId) return; $('readerQ').innerHTML=`<div class="sec wide">${answerHTML(d,'reader')}</div>`; }
+  catch(e){ if(my!==tripId) return; $('readerQ').innerHTML=`<div class="sec wide"><p class="secerr">${esc(e.message)}</p></div>`; }
+}
+async function askEditor(q){
+  q=(q||$('inAsk').value).trim(); if(!q){ $('inAsk').focus(); return; }
+  if(!trip) return;
+  lastQ.editor=q;
+  $('askOut').innerHTML=loadingHTML('The editor is looking it up...');
+  try{ const d=await api({action:'ask',question:q,context:editionText()}); $('askOut').innerHTML=answerHTML(d,'editor'); }
+  catch(e){ $('askOut').innerHTML=`<p class="secerr">${esc(e.message)}</p>`; }
+}
+function followUp(q){ $('inAsk').value=q; $('askOut').scrollIntoView({behavior:'smooth',block:'center'}); askEditor(q); }
+function clarifyPick(btn,label){
+  const q=lastQ[label]+' (focus: '+btn.textContent+')';
+  if(label==='reader') askReader(q,tripId); else askEditor(q);
+}
+
+/* ---------- copy for another AI ---------- */
+function copyForAI(btn,srcId){
+  const src=$(srcId||'sheet');
+  const body=src.innerText.replace(/Ask the Editor[\s\S]*?(?=The Editor answers|$)/,'').replace(/(Copy for another AI|Close|Listen|Pause|Stop|Dig deeper:|Keep digging:|Try again)/g,'').replace(/\n{3,}/g,'\n\n').trim();
+  const intro=`Please review this "Time Machine" newspaper about ${trip?trip.label+' in '+trip.place:'a past time'}, made by an AI learning tool (Learn...Wow!). Check it for accuracy, point out anything that looks wrong or uncertain, and add more detail about what everyday life was like. If you can, add photos or images from that time.\n\n`;
+  const text=intro+body;
+  const done=()=>{ const o=btn.textContent; btn.textContent='✓ Copied!'; setTimeout(()=>btn.textContent=o,1600); };
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done)); } else fallbackCopy(text,done);
+}
+function fallbackCopy(text,done){ const t=document.createElement('textarea'); t.value=text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} t.remove(); done(); }
+
+/* ---------- listen: pick your newsreader ---------- */
+const READERS={thomas:'Thomas',max:'Max',emily:'Emily',patti:'Patti'};
+let reader='thomas', speed='normal';
+let rd={on:false,chunks:[],i:0,scope:null,audio:null,cache:{}}, paused=false, useBrowser=false;
+function setReader(v){ reader=v; rd.cache={}; if(rd.on){ const s=rd.scope, i=Math.max(0,rd.i-1); stopRead(); startChunks(s,i); } }
+function clearHi(){ document.querySelectorAll('.reading').forEach(e=>e.classList.remove('reading')); }
+function setListenLabel(t){ document.querySelectorAll('.listenLbl').forEach(b=>b.textContent=t); }
+function buildChunks(root){
+  const els=[...root.querySelectorAll('[data-read]')].filter(e=>e.offsetParent!==null && e.innerText.trim());
+  const chunks=[]; let cur={text:'',els:[]};
+  els.forEach(el=>{
+    let t=el.textContent.replace(/\s+/g,' ').trim(); if(el.dataset.voice) t=el.dataset.voice+' remembers: '+t;
+    if(!/[.!?:"”]$/.test(t)) t+='.';
+    if(cur.text && (cur.text.length+t.length>900)){ chunks.push(cur); cur={text:'',els:[]}; }
+    cur.text+=(cur.text?' ':'')+t; cur.els.push(el);
+  });
+  if(cur.text) chunks.push(cur);
+  return chunks;
+}
+function fetchChunk(i){
+  const c=rd.chunks[i]; if(!c) return null;
+  const k=reader+'|'+c.text;
+  if(!rd.cache[k]) rd.cache[k]=fetch('/api/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:c.text,voice:reader,speed})})
+    .then(async r=>{ if(r.status===501){ const e=new Error('voice_off'); e.off=true; throw e; } if(!r.ok) throw new Error('voice_failed'); return r.json(); });
+  return rd.cache[k];
+}
+function listen(scope){
+  const root=$(scope||'sheet'); if(!root) return;
+  stopRead();
+  const chunks=buildChunks(root);
+  if(!chunks.length){ say('That part is still printing. Try again in a moment.'); return; }
+  rd.chunks=chunks; startChunks(scope||'sheet',0);
+}
+function startChunks(scope,i){
+  if(!rd.chunks.length) rd.chunks=buildChunks($(scope));
+  rd.on=true; rd.scope=scope; rd.i=i; paused=false; $('pauseBtn').textContent='Pause';
+  setListenLabel('Reading...'); say(READERS[reader]+' is reading. Use Pause, Stop or Restart any time.');
+  playNext();
+}
+async function playNext(){
+  clearHi();
+  if(!rd.on) return;
+  if(rd.i>=rd.chunks.length){ rd.on=false; setListenLabel('Listen'); say('That\'s the end of that part. Tap 🔊 on any section to hear more.'); return; }
+  const idx=rd.i++, c=rd.chunks[idx];
+  c.els.forEach(e=>e.classList.add('reading')); c.els[0].scrollIntoView({behavior:'smooth',block:'center'});
+  if(useBrowser) return browserSpeak(c.text);
+  try{
+    const d=await fetchChunk(idx); fetchChunk(idx+1); // get the next part ready while this one plays
+    if(!rd.on || rd.i!==idx+1) return;
+    const a=new Audio('data:audio/mpeg;base64,'+d.audio); a.setAttribute('playsinline','');
+    rd.audio=a; a.onended=()=>{ if(rd.on&&!paused) playNext(); };
+    a.onerror=()=>{ if(rd.on&&!paused) playNext(); };
+    await a.play();
+  }catch(e){
+    if(e.off){ useBrowser=true; rd.i=idx; return playNext(); }
+    if(e.name==='NotAllowedError'){ paused=true; $('pauseBtn').textContent='Resume'; say('Tap Resume to start the voice.'); rd.i=idx; return; }
+    rd.on=false; setListenLabel('Listen'); clearHi(); say('The newsreader couldn\'t connect just now. Try again in a moment.');
+  }
+}
+function browserSpeak(text){
+  if(!('speechSynthesis' in window)){ rd.on=false; say('Sorry, listening isn\'t supported in this browser.'); return; }
+  const u=new SpeechSynthesisUtterance(text); u.rate=.95;
+  u.onend=()=>{ if(rd.on&&!paused) playNext(); };
+  speechSynthesis.speak(u);
+}
+function pauseRead(){
+  if(!rd.on && !paused) return;
+  if(!paused){
+    paused=true; $('pauseBtn').textContent='Resume';
+    if(rd.audio) rd.audio.pause(); if(useBrowser&&'speechSynthesis' in window) speechSynthesis.pause();
+  } else {
+    paused=false; $('pauseBtn').textContent='Pause'; rd.on=true;
+    if(useBrowser&&'speechSynthesis' in window&&speechSynthesis.paused) speechSynthesis.resume();
+    else if(rd.audio&&rd.audio.currentTime>0&&!rd.audio.ended) rd.audio.play().catch(()=>{});
+    else playNext();
+  }
+}
+function stopRead(){
+  rd.on=false; paused=false;
+  if(rd.audio){ rd.audio.pause(); rd.audio.onended=null; rd.audio=null; }
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  clearHi(); if($('pauseBtn')) $('pauseBtn').textContent='Pause'; setListenLabel('Listen');
+}
+function restartRead(){ const s=rd.scope||'sheet'; const ch=rd.chunks; stopRead(); if(ch&&ch.length){ rd.chunks=ch; startChunks(s,0); } else listen(s); }
+
+/* ---------- mic ---------- */
+let rec=null;
+function toggleMic(inputId,btnId){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ say('Your browser doesn\'t support the microphone here. You can type instead.'); return; }
+  if(rec){ rec.stop(); return; }
+  rec=new SR(); rec.lang='en-US'; rec.interimResults=false;
+  $(btnId).classList.add('on');
+  rec.onresult=e=>{ const t=e.results[0][0].transcript; $(inputId).value=($(inputId).value+' '+t).trim(); };
+  rec.onend=()=>{ $(btnId).classList.remove('on'); rec=null; };
+  rec.onerror=()=>{ $(btnId).classList.remove('on'); rec=null; say('I couldn\'t hear that. Check the microphone permission, or type instead.'); };
+  rec.start();
+}
+
+/* ---------- reset ---------- */
+function backToStart(){
+  stopRead(); closeModal(); tripId++;
+  $('paper').classList.remove('on'); $('setup').style.display='';
+  trip=null; edition=null; secData={}; compareData=null;
+  say('Where to next? Set the dials and climb aboard.');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+buildSetup();
+</script>
+</body>
+</html>
