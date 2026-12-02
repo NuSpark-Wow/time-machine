@@ -3,6 +3,10 @@
 // Optional: ANTHROPIC_MODEL (defaults below), ALLOWED_ORIGINS (comma list, e.g. https://nusparklearnwow.com,https://www.nusparklearnwow.com)
 
 const DEFAULT_MODEL = 'claude-sonnet-5-5';
+// Pages, the front page and Then vs. Now use the faster model so readers wait about 10 seconds, not 30.
+// To put pages back on the richer model, add PAGE_MODEL in Vercel (for example claude-sonnet-5-5).
+const FAST_MODEL = 'claude-haiku-5-5';
+const pageModel = () => process.env.PAGE_MODEL || FAST_MODEL;
 
 const NARRATORS = ['Grandma Rose', 'Grandpa Walt', 'Miss Hattie', 'Mr. Ray'];
 
@@ -106,14 +110,14 @@ function extractJSON(text) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function callClaudeOnce(system, prompt, maxTokens) {
+async function callClaudeOnce(system, prompt, maxTokens, model) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error('Missing ANTHROPIC_API_KEY');
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
+      model: model || process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
       max_tokens: maxTokens,
       system,
       messages: [{ role: 'user', content: prompt + '\n\nFormatting rule: inside text values never use double quote marks; use single quotes instead.' }]
@@ -134,11 +138,11 @@ async function callClaudeOnce(system, prompt, maxTokens) {
   }
 }
 
-async function callClaude(system, prompt, maxTokens) {
+async function callClaude(system, prompt, maxTokens, model) {
   let last;
   let p = prompt;
   for (let i = 0; i < 3; i++) {
-    try { return await callClaudeOnce(system, p, Math.round(maxTokens * (1 + i * 0.5))); }
+    try { return await callClaudeOnce(system, p, Math.round(maxTokens * (1 + i * 0.5)), model); }
     catch (e) {
       last = e; console.error('Attempt ' + (i + 1) + ' failed:', e.message);
       if (!e.retry) break;
@@ -213,7 +217,7 @@ Reply with ONLY a JSON object:
  "weather": "one short line on the season or typical weather, only if sensible, otherwise empty",
  "oldNewspaper": ${oldTimesNote(when) ? 'true' : 'false'},
  ${CONF}}`;
-      const out = await callClaude(SAFETY, prompt, 900);
+      const out = await callClaude(SAFETY, prompt, 900, pageModel());
       out.label = when.label;
       return res.status(200).json(out);
     }
@@ -223,7 +227,7 @@ Reply with ONLY a JSON object:
       const pg = PAGES[id];
       if (!pg) return res.status(400).json({ error: 'Unknown page.' });
       const narrator = NARRATORS[PAGE_IDS.indexOf(id) % NARRATORS.length];
-      const out = await callClaude(SAFETY, pagePrompt(id, pg, base, narrator), 3200);
+      const out = await callClaude(SAFETY, pagePrompt(id, pg, base, narrator), 3200, pageModel());
       out.id = id; out.title = pg.title; out.section = pg.section;
       out.era = when.label + ', ' + place; out.maps = !!pg.maps;
       return res.status(200).json(out);
@@ -259,7 +263,7 @@ Reply with ONLY a JSON object:
  "rows": [exactly 8 objects {"topic": "2-4 words, e.g. Getting the news", "icon": "one emoji", "then": "2 sentences about that time, with a price or detail when known", "now": "1-2 sentences about today", "app": "short label for the phone screen, e.g. News app, Grocery app, Video call"}],
  "takeaway": "one warm sentence about what changed and what stayed the same"}
 Use topics like: a loaf of bread, getting the news, talking to someone far away, listening to music, getting around, a kid after school, a workday, a night of fun. Adjust them to fit the time.`;
-      const out = await callClaude(SAFETY, prompt, 2000);
+      const out = await callClaude(SAFETY, prompt, 2000, pageModel());
       return res.status(200).json(out);
     }
 
