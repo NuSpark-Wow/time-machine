@@ -145,7 +145,15 @@ ${oldTimesNote(when)}`;
   });
   if (!r.ok || !r.body) return json({ error: 'busy' }, r.status === 429 || r.status === 529 ? 503 : 502);
 
+  const upstream = r.headers.get('content-type') || '';
   const dec = new TextDecoder(), enc = new TextEncoder();
+  const hdrs = { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no', 'x-tm-upstream': upstream.slice(0, 60) };
+  // If the AI answered all at once instead of word by word, pass the whole answer along.
+  if (!upstream.includes('event-stream')) {
+    let txt = '';
+    try { const d = await r.json(); txt = (d.content || []).map(c => c.text || '').join(''); } catch (e) {}
+    return new Response(txt, { status: 200, headers: hdrs });
+  }
   let buf = '';
   const stream = new ReadableStream({
     async start(ctl) {
@@ -160,12 +168,12 @@ ${oldTimesNote(when)}`;
             const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
             if (!line.startsWith('data:')) continue;
             let ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
-            if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') ctl.enqueue(enc.encode(ev.delta.text));
+            if (ev.type === 'content_block_delta' && ev.delta && typeof ev.delta.text === 'string') ctl.enqueue(enc.encode(ev.delta.text));
           }
         }
       } catch (e) {}
       ctl.close();
     }
   });
-  return new Response(stream, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no' } });
+  return new Response(stream, { status: 200, headers: hdrs });
 }
