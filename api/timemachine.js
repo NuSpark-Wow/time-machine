@@ -49,17 +49,28 @@ function levelNote() {
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
+const SEASONS = [
+  { name: 'Winter', months: 'January to March' },
+  { name: 'Spring', months: 'April to June' },
+  { name: 'Summer', months: 'July to September' },
+  { name: 'Fall', months: 'October to December' }
+];
+
 function describeWhen(w) {
   w = w || {};
-  const mode = ['day','month','year'].includes(w.mode) ? w.mode : 'year';
-  const era = w.era === 'BC' ? 'BC' : 'AD';
+  const mode = ['day', 'month', 'season', 'ancient'].includes(w.mode) ? w.mode : 'season';
+  const era = mode === 'ancient' && w.era === 'BC' ? 'BC' : 'AD';
   const year = Math.max(1, Math.min(4000, parseInt(w.year, 10) || 1950));
   const yearText = era === 'BC' ? `${year} BC` : String(year);
   const m = Math.max(1, Math.min(12, parseInt(w.month, 10) || 1));
   const d = Math.max(1, Math.min(31, parseInt(w.day, 10) || 1));
   if (mode === 'day') return { mode, label: `${MONTHS[m - 1]} ${d}, ${yearText}`, focus: `ONE specific day: ${MONTHS[m - 1]} ${d}, ${yearText}. This is the newspaper for that morning: what happened that day and that week, and what daily life was like right then. If little is recorded for this exact day, say so and cover that week or month instead.`, year, era };
   if (mode === 'month') return { mode, label: `${MONTHS[m - 1]} ${yearText}`, focus: `ONE month: ${MONTHS[m - 1]} ${yearText}. This is a month-in-review edition: what happened during that month and what daily life was like that season.`, year, era };
-  return { mode, label: yearText, focus: `ONE whole year: ${yearText}. This is a year-in-review edition: the biggest moments of the year and what daily life was like.`, year, era };
+  if (mode === 'season') {
+    const sn = SEASONS[Math.max(1, Math.min(4, parseInt(w.season, 10) || 1)) - 1];
+    return { mode, label: `${sn.name} ${yearText}`, focus: `ONE season of three months: ${sn.months} ${yearText} (${sn.name} ${yearText}). Stay inside those three months: what happened then and what daily life was like that season. Do not drift into the rest of the year.`, year, era };
+  }
+  return { mode, label: `around ${yearText}`, focus: `LONG AGO: the years around ${yearText} (a span of about ten years, centered on ${yearText}). Records from this far back are thinner, so describe what life was generally like then and the big events of that period, and be honest about what historians do not know.`, year, era };
 }
 
 function oldTimesNote(when) {
@@ -138,48 +149,6 @@ async function callClaude(system, prompt, maxTokens) {
   throw last;
 }
 
-// Streams the page as the AI writes it, so stories can appear on screen right away.
-// The page puts the pieces together as they arrive; if anything goes wrong it asks again the normal way.
-async function streamPage(res, prompt, maxTokens) {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return res.status(500).json({ error: 'The Time Machine is not set up yet.' });
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({
-      model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
-      max_tokens: maxTokens, stream: true, system: SAFETY,
-      messages: [{ role: 'user', content: prompt + '\n\nFormatting rule: inside text values never use double quote marks; use single quotes instead. Reply with ONLY the JSON object.' }]
-    })
-  });
-  if (!r.ok || !r.body) {
-    console.error('Stream start failed', r.status);
-    return res.status(r.status === 429 || r.status === 529 ? 503 : 502).json({ error: 'busy' });
-  }
-  res.statusCode = 200;
-  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-cache, no-transform');
-  res.setHeader('X-Accel-Buffering', 'no');
-  const reader = r.body.getReader();
-  const dec = new TextDecoder();
-  let buf = '';
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      let nl;
-      while ((nl = buf.indexOf('\n')) >= 0) {
-        const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
-        if (!line.startsWith('data:')) continue;
-        let ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
-        if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') res.write(ev.delta.text);
-      }
-    }
-  } catch (e) { console.error('Stream broke', e.message); }
-  res.end();
-}
-
 function clean(s, max) {
   return String(s || '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
@@ -254,7 +223,6 @@ Reply with ONLY a JSON object:
       const pg = PAGES[id];
       if (!pg) return res.status(400).json({ error: 'Unknown page.' });
       const narrator = NARRATORS[PAGE_IDS.indexOf(id) % NARRATORS.length];
-      if (body.stream) return streamPage(res, pagePrompt(id, pg, base, narrator), 3200);
       const out = await callClaude(SAFETY, pagePrompt(id, pg, base, narrator), 3200);
       out.id = id; out.title = pg.title; out.section = pg.section;
       out.era = when.label + ', ' + place; out.maps = !!pg.maps;
