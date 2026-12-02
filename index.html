@@ -169,6 +169,7 @@ b,strong{font-weight:700}
 .hl{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .hl div{background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);padding:10px 12px;font-size:18px;opacity:0;transform:translateY(6px);animation:hlin .5s forwards}
 .hl div .i{font-size:24px;margin-right:6px}
+.hlmore{margin-top:10px;text-align:right}
 @keyframes hlin{to{opacity:1;transform:none}}
 .writing{font:700 17px 'Libre Franklin';color:var(--red);animation:pulse 1.2s infinite;margin:6px 0 14px}
 .reading{background:#FFF1B8 !important;outline:2px solid var(--gold)}
@@ -622,13 +623,27 @@ async function streamPageData(id,onPartial){
 
 /* ---------- quick highlights while a page is written ---------- */
 let hlCache={};
+function hlCards(items,start){ return items.map((h,i)=>`<div style="animation-delay:${(i-start<0?0:(i-start))*0.6}s" data-read><span class="i">${esc(h.icon||'⭐')}</span>${md(h.text)}</div>`).join(''); }
 async function loadHighlights(id,key,my){
   try{
     const items=hlCache[key] || arr((await api({action:'highlights',page:id})).items).slice(0,4);
     hlCache[key]=items;
     const box=$('hlBox'); if(!box || my!==tripId || curPage!==id) return;
-    box.innerHTML=items.map((h,i)=>`<div style="animation-delay:${i*0.7}s" data-read><span class="i">${esc(h.icon||'⭐')}</span>${md(h.text)}</div>`).join('');
+    box.innerHTML=hlCards(items,0);
+    box.insertAdjacentHTML('afterend',`<div class="hlmore"><button class="btn small red" id="hlMoreBtn" onclick="moreHighlights('${id}','${key.replace(/'/g,"\\'")}',${my})">4 more highlights ➜</button></div>`);
   }catch(e){ const box=$('hlBox'); if(box) box.closest('.waitbox').querySelector('.msg').textContent='⏳ It takes 30 seconds or so to put together the top stories and photos. Thanks for waiting!'; }
+}
+async function moreHighlights(id,key,my){
+  const btn=$('hlMoreBtn'); if(!btn) return;
+  btn.disabled=true; btn.textContent='Finding more...';
+  try{
+    const have=hlCache[key]||[];
+    const more=arr((await api({action:'highlights',page:id,exclude:have.map(h=>h.text)})).items).slice(0,4);
+    hlCache[key]=have.concat(more);
+    const box=$('hlBox'); if(!box || my!==tripId || curPage!==id) return;
+    box.innerHTML=hlCards(hlCache[key],have.length);
+    const b2=$('hlMoreBtn'); if(b2){ b2.disabled=false; b2.textContent='4 more highlights ➜'; }
+  }catch(e){ const b2=$('hlMoreBtn'); if(b2){ b2.disabled=false; b2.textContent='Try 4 more again ➜'; } }
 }
 
 /* ---------- one page at a time ---------- */
@@ -774,7 +789,7 @@ function goHome(){ const o=trip.origin; if(dateKeyOf(o.when)===dateKey()) openPa
 async function openDeeper(topic,ctx){
   stopRead();
   const title=PAGE[curPage].title;
-  $('mbox').innerHTML=`<button class="btn small dark close" onclick="closeModal()">Close</button><div class="kicker">${esc(title)} · Dig deeper</div><h3>${esc(topic)}</h3>${loadingHTML('Our reporter is on the story...')}`;
+  $('mbox').innerHTML=`<button class="btn small dark close" onclick="closeModal()">Close</button><div class="kicker">${esc(title)} · Dig deeper</div><h3>${esc(topic)}</h3><p class="hint" style="margin:0">⏳ Our reporter is writing this feature story. It takes about 20 seconds.</p>${loadingHTML('Our reporter is on the story...')}`;
   $('modal').classList.add('on'); $('modal').scrollTop=0; startRotator();
   try{
     const d=await api({action:'deeper',topic,sectionTitle:title,context:ctx||$('pageBody').innerText.slice(0,3500)});
