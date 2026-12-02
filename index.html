@@ -56,7 +56,7 @@ b,strong{font-weight:700}
 .stephead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .num{width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font:800 18px 'Libre Franklin';flex-shrink:0}
 .stephead h2{font-size:27px}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .modes button{border:2px solid var(--ink);background:var(--paper);border-radius:12px;padding:13px 8px;font-weight:800;font-size:18px;color:var(--ink)}
 .modes button small{display:block;font-weight:500;font-size:15px;color:var(--muted)}
 .modes button.on{background:var(--ink);color:var(--paper2)}
@@ -178,7 +178,11 @@ b,strong{font-weight:700}
 .secbtns button .ic{font-size:20px;margin-right:4px}
 .secbtns button.done{opacity:.6}
 .secbtns button.done:after{content:" ✓";color:var(--green)}
-.travelrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.travelrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.travelrow .lbl{font:700 16px 'Libre Franklin'}
+.travelrow input,.travelrow select{font-size:18px;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff}
+.travelrow input{width:110px}
+.travelerr{font:700 15px 'Libre Franklin';color:var(--red);min-height:1em}
 
 /* then vs now */
 #compare{display:none;border-top:6px double var(--rule);margin-top:18px;padding-top:12px}
@@ -226,6 +230,7 @@ b,strong{font-weight:700}
   .controls{position:static}
   .wrap{padding:12px}
   .brand h1{font-size:32px}
+  .modes{grid-template-columns:repeat(2,1fr)}
   .modes button{font-size:15px;padding:10px 4px}
   .modes button small{font-size:13px}
   .sheet{padding:16px 14px}
@@ -249,7 +254,7 @@ b,strong{font-weight:700}
   <header class="top">
     <div class="brand">
       <h1>The Time Machine</h1>
-      <p>Pick a day, a month or a year. Read the paper. Feel what life was like.</p>
+      <p>Pick a day, a month, a season or long ago. Read the paper. Feel what life was like.</p>
     </div>
     <div class="top-right">
       <div class="sizes" role="group" aria-label="Text size">
@@ -272,11 +277,13 @@ b,strong{font-weight:700}
       <div class="modes" role="group" aria-label="Pick how to travel">
         <button id="mDay" onclick="setMode('day')">A Day<small>like a birthday</small></button>
         <button id="mMonth" onclick="setMode('month')">A Month<small>month and year</small></button>
-        <button id="mYear" class="on" onclick="setMode('year')">A Year<small>the whole year</small></button>
+        <button id="mSeason" class="on" onclick="setMode('season')">A Season<small>3 months</small></button>
+        <button id="mAncient" onclick="setMode('ancient')">Long Ago<small>ancient times</small></button>
       </div>
       <div class="fields">
         <div class="field" id="fMonth" style="display:none"><label for="selMonth">Month</label><select id="selMonth"></select></div>
         <div class="field" id="fDay" style="display:none"><label for="selDay">Day</label><select id="selDay"></select></div>
+        <div class="field" id="fSeason"><label for="selSeason">Season</label><select id="selSeason"><option value="1">Winter (Jan to Mar)</option><option value="2" selected>Spring (Apr to Jun)</option><option value="3">Summer (Jul to Sep)</option><option value="4">Fall (Oct to Dec)</option></select></div>
         <div class="field"><label for="inYear">Year</label><input id="inYear" class="year" type="number" inputmode="numeric" min="1" max="2025" value="1955"></div>
         <div class="field" id="fEra"><label for="selEra">Era</label><select id="selEra"><option value="AD">AD</option><option value="BC">BC</option></select></div>
       </div>
@@ -407,7 +414,7 @@ const NARR = {
 };
 const LOAD_LINES = ['Our reporter is checking the archives...','Setting the type...','Inking the presses...','Digging through old photographs...','Asking the old-timers what they remember...','Folding the paper...'];
 
-let mode='year', startSec='front', trip=null, edition=null, compareData=null, tripId=0;
+let mode='season', startSec='front', trip=null, edition=null, compareData=null, tripId=0;
 let curPage=null, pageCache={}, readSet={};
 
 function say(t){ $('say').textContent=t; }
@@ -428,7 +435,7 @@ function buildSetup(){
   $('selMonth').onchange=fillDays; $('inYear').oninput=fillDays;
   fillDays();
   $('selPlace').innerHTML=PLACES.map(p=>`<option>${p}</option>`).join('')+'<option value="__other">Somewhere else (type it)</option>';
-  renderChips(); setMode('year'); setSize(1);
+  renderChips(); setMode('season'); setSize(1);
 }
 function fillDays(){
   const m=+$('selMonth').value||1, y=+$('inYear').value||2000, keep=+$('selDay').value||1;
@@ -437,16 +444,19 @@ function fillDays(){
   $('selDay').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
   $('selDay').value=Math.min(keep,n);
 }
+const SEASON_NAMES=['Winter','Spring','Summer','Fall'];
+const LIMITS={day:[1800,'A Day works from 1800 to 2025, when daily records are good enough.'],month:[1500,'A Month works from 1500 to 2025.'],season:[1500,'A Season is 3 months, from 1500 to 2025.'],ancient:[0,'Long Ago covers about ten years around the year you pick, from ancient times (pick BC) up to 1799.']};
 function setMode(m){
   mode=m;
-  ['Day','Month','Year'].forEach(k=>$('m'+k).classList.toggle('on',k.toLowerCase()===m));
-  $('fMonth').style.display=m==='year'?'none':'';
+  ['Day','Month','Season','Ancient'].forEach(k=>$('m'+k).classList.toggle('on',k.toLowerCase()===m));
+  $('fMonth').style.display=(m==='day'||m==='month')?'':'none';
   $('fDay').style.display=m==='day'?'':'none';
-  $('fEra').style.display=m==='year'?'':'none';
-  if(m!=='year') $('selEra').value='AD';
-  $('whenHint').textContent = m==='day' ? 'A Day works from 1800 to 2025, when daily records are good enough.'
-    : m==='month' ? 'A Month works from 1500 to 2025.'
-    : 'A Year can go way back, even to ancient times (pick BC). The further back you go, the fewer records there are.';
+  $('fSeason').style.display=m==='season'?'':'none';
+  $('fEra').style.display=m==='ancient'?'':'none';
+  if(m!=='ancient') $('selEra').value='AD';
+  if(m==='ancient' && +$('inYear').value>1799) $('inYear').value=44, $('selEra').value='BC';
+  if(m!=='ancient' && +$('inYear').value<LIMITS[m][0]) $('inYear').value=1955;
+  $('whenHint').textContent=LIMITS[m][1];
   $('whenErr').textContent=''; fillDays();
 }
 function placeChange(){ $('fOther').style.display=$('selPlace').value==='__other'?'':'none'; }
@@ -456,24 +466,31 @@ function renderChips(){
 function pickStart(id){ startSec=id; renderChips(); }
 
 function labelFor(w){
-  if(w.era==='BC') return w.year+' BC';
+  if(w.mode==='ancient') return 'Around '+w.year+(w.era==='BC'?' BC':' AD');
+  if(w.mode==='season') return SEASON_NAMES[w.season-1]+' '+w.year;
   if(w.mode==='month') return MONTHS[w.month-1]+' '+w.year;
   if(w.mode==='day'){ const dt=new Date(2000,0,1); dt.setFullYear(w.year,w.month-1,w.day); return dt.toLocaleDateString('en-US',{weekday:'long'})+', '+MONTHS[w.month-1]+' '+w.day+', '+w.year; }
   return String(w.year);
 }
 function sortYear(w){ return w.era==='BC'?-w.year:w.year; }
-function dateKey(){ const w=trip.when; return [w.mode,w.era,w.year,w.month,w.day,trip.place].join('|'); }
+function dateKey(){ const w=trip.when; return [w.mode,w.era,w.year,w.month,w.day,w.season,trip.place].join('|'); }
 
+function checkWhen(w){
+  if(!w.year||w.year<1) return 'Type a year first.';
+  if(w.mode==='ancient'){
+    if(w.era==='BC' && w.year>4000) return 'Let\'s keep it to 4000 BC or later.';
+    if(w.era==='AD' && w.year>1799) return 'Long Ago goes up to 1799. For later years, pick A Day, A Month or A Season.';
+    return '';
+  }
+  if(w.year>MAX_YEAR) return 'The Time Machine only goes backward. Pick '+MAX_YEAR+' or earlier.';
+  if(w.year<LIMITS[w.mode][0]) return LIMITS[w.mode][1]+' For earlier times, try Long Ago.';
+  return '';
+}
 function readTrip(){
-  const y=parseInt($('inYear').value,10), era=$('selEra').value;
-  if(!y||y<1) return {err:'Type a year first.'};
-  if(era==='AD' && y>MAX_YEAR) return {err:'The Time Machine only goes backward. Pick '+MAX_YEAR+' or earlier.'};
-  if(era==='BC' && y>4000) return {err:'Let\'s keep it to 4000 BC or later.'};
-  if(mode==='day' && y<1800) return {err:'For a single day, pick a year from 1800 on. Try A Month or A Year for earlier times.'};
-  if(mode==='month' && y<1500) return {err:'For a month, pick a year from 1500 on. Try A Year for earlier times.'};
+  const when={mode,year:parseInt($('inYear').value,10),era:mode==='ancient'?$('selEra').value:'AD',month:+$('selMonth').value,day:+$('selDay').value,season:+$('selSeason').value};
+  const err=checkWhen(when); if(err) return {err};
   let place=$('selPlace').value;
   if(place==='__other'){ place=$('inOther').value.trim(); if(!place) return {err:'Type where you want to land.'}; }
-  const when={mode,year:y,era,month:+$('selMonth').value,day:+$('selDay').value};
   return {when, place};
 }
 
@@ -503,7 +520,7 @@ function animateTravel(fromYear,toYear,label,place,done){
   const start=performance.now(), dur=Math.abs(fromYear-toYear)<3?1300:2400;
   (function tick(now){
     const p=Math.min(1,(now-start)/dur), e=1-Math.pow(1-p,3), v=Math.round(fromYear+(toYear-fromYear)*e);
-    $('counter').textContent = v<1 ? (Math.abs(v)+1)+' BC' : v;
+    $('counter').textContent = v<0 ? Math.abs(v)+' BC' : (v===0 ? '1 BC' : v);
     if(p<1) requestAnimationFrame(tick); else setTimeout(()=>{ $('travel').classList.remove('on'); done(); },450);
   })(start);
 }
@@ -515,6 +532,7 @@ function startTrip(){
   trip.label=labelFor(trip.when);
   pageCache={}; readSet={}; compareData=null; const my=++tripId;
   const first=SECTIONS.find(s=>s.id===startSec).pages[0][0];
+  trip.origin={when:Object.assign({},t.when), page:first};
   animateTravel(new Date().getFullYear(), sortYear(trip.when), trip.label, trip.place, ()=>{ if(my===tripId) showPaper(first); });
 }
 function showPaper(firstPage){
@@ -528,7 +546,7 @@ function showPaper(firstPage){
 function loadFront(){
   const my=tripId;
   $('mhDate').textContent=trip.label; $('mhPlace').textContent=trip.place; $('mhPrice').textContent=''; $('mhWeather').textContent='';
-  $('mhEdition').textContent=trip.when.mode==='day'?'Morning Edition':trip.when.mode==='month'?'Month in Review':'Year in Review';
+  $('mhEdition').textContent={day:'Morning Edition',month:'Month in Review',season:'Season in Review',ancient:'Long Ago Edition'}[trip.when.mode];
   $('frontTop').innerHTML=loadingHTML('Setting the type...');
   api({action:'edition'}).then(d=>{ if(my!==tripId) return; edition=d; renderFront(d); })
     .catch(e=>{ if(my!==tripId) return; $('frontTop').innerHTML=`<p class="secerr">${esc(e.message)} <button class="btn small" onclick="loadFront()">Try again</button></p>`; });
@@ -573,14 +591,20 @@ function partialJSON(t){
   return null;
 }
 async function streamPageData(id,onPartial){
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'page',page:id,stream:true,when:trip.when,place:trip.place})});
+  // If no words arrive within 12 seconds, give up on streaming and ask the normal way instead.
+  const ctl=new AbortController(); let timer=setTimeout(()=>ctl.abort(),12000);
+  let text='', last=0;
+  try{
+  const r=await fetch('/api/stream',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({page:id,when:trip.when,place:trip.place})});
   if(!r.ok||!r.body) throw new Error('no stream');
-  const reader=r.body.getReader(), dec=new TextDecoder(); let text='', last=0;
+  const reader=r.body.getReader(), dec=new TextDecoder();
   while(true){
     const {done,value}=await reader.read(); if(done) break;
+    if(value&&value.length&&timer){ clearTimeout(timer); timer=null; }
     text+=dec.decode(value,{stream:true});
     const now=Date.now(); if(now-last>350){ last=now; const p=partialJSON(text); if(p) onPartial(p); }
   }
+  } finally { if(timer) clearTimeout(timer); }
   const s=text.replace(/```json|```/g,''); const a=s.indexOf('{'), b=s.lastIndexOf('}');
   if(a<0||b<0) throw new Error('bad stream');
   const d=JSON.parse(s.slice(a,b+1));
@@ -676,38 +700,53 @@ async function loadPhotos(d,key){
 /* ---------- turn the page ---------- */
 function shiftWhen(w,dir){
   const n=Object.assign({},w);
-  if(w.mode==='month'){
-    let m=w.month+dir, y=w.year; if(m<1){m=12;y--;} if(m>12){m=1;y++;}
-    if(y>MAX_YEAR||y<1500) return null; n.month=m; n.year=y; return n;
-  }
-  if(w.mode==='year'){
-    let s=sortYear(w)+dir; if(s===0) s+=dir;
-    if(s>MAX_YEAR||s<-4000) return null; n.era=s<0?'BC':'AD'; n.year=Math.abs(s); return n;
-  }
-  return null;
+  if(w.mode==='month'){ let m=w.month+dir, y=w.year; if(m<1){m=12;y--;} if(m>12){m=1;y++;} n.month=m; n.year=y; }
+  else if(w.mode==='season'){ let q=w.season+dir, y=w.year; if(q<1){q=4;y--;} if(q>4){q=1;y++;} n.season=q; n.year=y; }
+  else if(w.mode==='ancient'){ let s=sortYear(w)+dir*10; if(s===0) s+=dir; n.era=s<0?'BC':'AD'; n.year=Math.abs(s); }
+  else return null;
+  return checkWhen(n)?null:n;
 }
+const SAME_LABEL={day:'Same day, another year',month:'Same month, another year',season:'Same season, another year',ancient:'Pick another year'};
 function renderTurn(){
   const pg=PAGE[curPage], sec=pg.sec, other=sec.pages[1-pg.idx];
   let h='';
   h+=`<h4>${pg.idx===0?'Turn the page':'Back a page'}</h4><div class="row"><button class="btn red nextbtn" onclick="openPage('${other[0]}')">${pg.idx===0?'Next page: '+esc(other[1])+' →':'← '+esc(other[1])}</button></div>`;
   h+=`<h4>📰 Ready for the next section?</h4><div class="secbtns">${SECTIONS.filter(s=>s.id!==sec.id).map(s=>`<button class="${s.pages.every(p=>isRead(p[0]))?'done':''}" onclick="openPage('${s.pages[0][0]}')"><span class="ic">${s.ic}</span>${esc(s.name)}</button>`).join('')}</div>`;
-  if(trip.when.mode!=='day'){
-    const back=shiftWhen(trip.when,-1), fwd=shiftWhen(trip.when,1);
-    h+=`<h4 style="margin-top:14px">⏳ Keep traveling with ${esc(pg.title)}</h4><div class="travelrow">
+  const w=trip.when;
+  h+=`<h4 style="margin-top:14px">⏳ Keep traveling with ${esc(pg.title)}</h4>`;
+  if(w.mode!=='day'){
+    const back=shiftWhen(w,-1), fwd=shiftWhen(w,1);
+    h+=`<div class="travelrow">
       <button class="btn" ${back?'':'disabled'} onclick="timeTravel(-1)">⏪ ${back?esc(labelFor(back)):'No earlier'}</button>
       <button class="btn" ${fwd?'':'disabled'} onclick="timeTravel(1)">${fwd?esc(labelFor(fwd)):'No later'} ⏩</button></div>`;
   }
+  h+=`<div class="travelrow"><span class="lbl">📅 ${SAME_LABEL[w.mode]}:</span>
+    <input id="jumpYear" type="number" inputmode="numeric" aria-label="Year" onkeydown="if(event.key==='Enter')jumpYear()">
+    ${w.mode==='ancient'?`<select id="jumpEra" aria-label="Era"><option value="BC" ${w.era==='BC'?'selected':''}>BC</option><option value="AD" ${w.era==='AD'?'selected':''}>AD</option></select>`:''}
+    <button class="btn red" onclick="jumpYear()">Go</button></div><div class="travelerr" id="jumpErr"></div>`;
+  const o=trip.origin, atHome=o && dateKey()===dateKeyOf(o.when) && curPage===o.page;
+  h+=`<div class="travelrow"><button class="btn" ${atHome?'disabled':''} onclick="goHome()">🏠 Back to where you started: ${esc(labelFor(o.when))} · ${esc(PAGE[o.page].title)}</button></div>`;
   h+=`<div class="row" style="margin-top:14px"><button class="btn dark" onclick="backToStart()">Back to Start</button></div>`;
   $('turn').innerHTML=h;
 }
-function timeTravel(dir){
-  const n=shiftWhen(trip.when,dir); if(!n) return;
+function dateKeyOf(w){ return [w.mode,w.era,w.year,w.month,w.day,w.season,trip.place].join('|'); }
+function travelTo(n,page){
   stopRead();
   const from=sortYear(trip.when);
-  trip.when=n; trip.label=labelFor(n); compareData=null; const my=++tripId;
+  trip.when=Object.assign({},n); trip.label=labelFor(n); compareData=null; const my=++tripId;
   $('compare').classList.remove('on'); $('compareBody').innerHTML=''; $('askOut').innerHTML=''; $('readerQ').innerHTML='';
-  animateTravel(from, sortYear(n), trip.label, trip.place, ()=>{ if(my!==tripId) return; loadFront(); openPage(curPage); });
+  animateTravel(from, sortYear(n), trip.label, trip.place, ()=>{ if(my!==tripId) return; loadFront(); openPage(page); });
 }
+function timeTravel(dir){ const n=shiftWhen(trip.when,dir); if(n) travelTo(n,curPage); }
+function jumpYear(){
+  const y=parseInt($('jumpYear').value,10);
+  const n=Object.assign({},trip.when,{year:y});
+  if(trip.when.mode==='ancient') n.era=$('jumpEra').value;
+  const err=checkWhen(n); if(err){ $('jumpErr').textContent=err; return; }
+  if(dateKeyOf(n)===dateKey()){ $('jumpErr').textContent='You\'re already there. Pick a different year.'; return; }
+  travelTo(n,curPage);
+}
+function goHome(){ const o=trip.origin; if(dateKeyOf(o.when)===dateKey()) openPage(o.page); else travelTo(o.when,o.page); }
 
 /* ---------- dig deeper ---------- */
 async function openDeeper(topic,ctx){
