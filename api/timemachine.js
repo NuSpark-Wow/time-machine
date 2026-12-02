@@ -245,13 +245,13 @@ ${context || '(nothing yet)'}
 Write a feature story about twice as long as a normal section story, with NEW details.
 Reply with ONLY a JSON object:
 {"headline": "newspaper-style headline",
- "paragraphs": [4 to 6 paragraphs of 3-5 sentences each],
+ "paragraphs": [4 to 5 paragraphs of 3-5 sentences each],
  "picture": "1-2 sentences describing what you would see if you were standing there (sights, sounds, smells)",
  "oldTimer": {"name": "one of Grandma Rose, Grandpa Walt, Miss Hattie, Mr. Ray", "quote": "2-3 sentences"},
  "wordBox": [1 to 3 objects {"term": "...", "meaning": "..."}],
  "more": [exactly 2 more related topics, 2-5 words each],
  ${CONF}}`;
-      const out = await callClaude(SAFETY, prompt, 2400);
+      const out = await callClaude(SAFETY, prompt, 5000, pageModel());
       return res.status(200).json(out);
     }
 
@@ -259,8 +259,10 @@ Reply with ONLY a JSON object:
       const id = String(body.page || '');
       const pg = PAGES[id];
       const topic = pg ? `${pg.section}: ${pg.title} (${pg.brief})` : 'everyday life';
+      const exclude = (Array.isArray(body.exclude) ? body.exclude : []).slice(0, 24).map(x => clean(x, 160)).filter(Boolean);
       const prompt = `${base}
 Give 4 quick, surprising highlights about this time and place that fit this topic: ${topic}.
+${exclude.length ? 'Do NOT repeat or reword any of these, already shown:\n' + exclude.map(x => '- ' + x).join('\n') : ''}
 Each one is a single short sentence a reader can take in at a glance (under 22 words), true and specific. Say "about" for estimates.
 Reply with ONLY a JSON object:
 {"items": [exactly 4 objects {"icon": "one emoji", "text": "the highlight"}]}`;
@@ -295,7 +297,7 @@ Reply with ONLY a JSON object:
  "wordBox": [0 to 3 objects {"term": "...", "meaning": "..."}],
  "followups": [exactly 2 short questions they might ask next],
  ${CONF}}`;
-      const out = await callClaude(SAFETY, prompt, 1800);
+      const out = await callClaude(SAFETY, prompt, 3500);
       return res.status(200).json(out);
     }
 
