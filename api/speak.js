@@ -30,6 +30,7 @@ function allowedRequest(req) {
 }
 
 module.exports = async (req, res) => {
+  if (!(await require("./_lwgate")(req, res, "time-machine"))) return;
   if (!allowedRequest(req)) return res.status(403).json({ error: 'not_allowed', message: 'This tool only works on Learn...Wow! sites.' });
   const key = process.env.ELEVENLABS_API_KEY;
   const model = process.env.ELEVENLABS_MODEL || 'eleven_flash_v2_5';

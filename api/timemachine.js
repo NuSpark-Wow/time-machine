@@ -183,6 +183,7 @@ Reply with ONLY a JSON object:
 }
 
 module.exports = async (req, res) => {
+  if (!(await require("./_lwgate")(req, res, "time-machine"))) return;
   const allowed = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
   const origin = req.headers.origin || '';
   if (allowed.length && origin && !allowed.includes(origin)) {
