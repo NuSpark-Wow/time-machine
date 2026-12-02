@@ -164,6 +164,7 @@ b,strong{font-weight:700}
 @keyframes shimmer{to{background-position:-200% 0}}
 .loading p{font:700 17px 'Libre Franklin';color:var(--muted);margin:0}
 .secerr{font:700 16px 'Libre Franklin';color:var(--red)}
+.writing{font:700 17px 'Libre Franklin';color:var(--red);animation:pulse 1.2s infinite;margin:6px 0 14px}
 .reading{background:#FFF1B8 !important;outline:2px solid var(--gold)}
 
 /* turn the page */
@@ -553,6 +554,40 @@ function renderTOC(){
   $('toc').innerHTML=SECTIONS.map(s=>`<div class="tocsec">${s.ic} ${esc(s.name)}${s.pages.map(([id,t])=>`<button class="${id===curPage?'cur':''} ${isRead(id)?'done':''}" onclick="openPage('${id}')">${esc(t)}</button>`).join('')}</div>`).join('');
 }
 
+/* ---------- streaming: show stories as the AI writes them ---------- */
+function closeUp(stack){ return stack.slice().reverse().join(''); }
+function partialJSON(t){
+  const i=t.indexOf('{'); if(i<0) return null; t=t.slice(i);
+  const stack=[], cuts=[]; let inS=false, esc=false;
+  for(let k=0;k<t.length;k++){
+    const c=t[k];
+    if(inS){ if(esc) esc=false; else if(c==='\\') esc=true; else if(c==='"'){ inS=false; cuts.push([k+1,stack.slice()]); } continue; }
+    if(c==='"'){ inS=true; continue; }
+    if(c==='{') stack.push('}'); else if(c==='[') stack.push(']');
+    else if(c==='}'||c===']'){ stack.pop(); cuts.push([k+1,stack.slice()]); }
+  }
+  const tries=[];
+  if(inS) tries.push(t.replace(/\\$/,'')+'"'+closeUp(stack));
+  for(let j=cuts.length-1;j>=0&&tries.length<40;j--) tries.push(t.slice(0,cuts[j][0])+closeUp(cuts[j][1]));
+  for(const x of tries){ try{ return JSON.parse(x); }catch(e){} }
+  return null;
+}
+async function streamPageData(id,onPartial){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'page',page:id,stream:true,when:trip.when,place:trip.place})});
+  if(!r.ok||!r.body) throw new Error('no stream');
+  const reader=r.body.getReader(), dec=new TextDecoder(); let text='', last=0;
+  while(true){
+    const {done,value}=await reader.read(); if(done) break;
+    text+=dec.decode(value,{stream:true});
+    const now=Date.now(); if(now-last>350){ last=now; const p=partialJSON(text); if(p) onPartial(p); }
+  }
+  const s=text.replace(/```json|```/g,''); const a=s.indexOf('{'), b=s.lastIndexOf('}');
+  if(a<0||b<0) throw new Error('bad stream');
+  const d=JSON.parse(s.slice(a,b+1));
+  if(!arr(d.stories).length) throw new Error('empty stream');
+  return d;
+}
+
 /* ---------- one page at a time ---------- */
 async function openPage(id){
   stopRead();
@@ -563,7 +598,20 @@ async function openPage(id){
   say('Now reading: '+pg.sec.name+', '+pg.title+' · '+trip.label+'.');
   if(window.scrollY>$('pageBody').offsetTop) $('pageBody').scrollIntoView({behavior:'smooth',block:'start'});
   try{
-    const d=pageCache[key] || await api({action:'page',page:id});
+    let d=pageCache[key];
+    if(!d){
+      try{
+        d=await streamPageData(id,p=>{
+          if(my!==tripId || curPage!==id || !arr(p.stories).length) return;
+          clearInterval(rotTimer);
+          p.id=id; $('pageBody').innerHTML=renderPage(p,true);
+        });
+      }catch(e){
+        if(my!==tripId || curPage!==id) return;
+        d=await api({action:'page',page:id}); // streaming didn't work, so ask the normal way
+      }
+      d.id=id; d.era=d.era||(trip.label+', '+trip.place); if(d.maps===undefined) d.maps=(id==='road');
+    }
     if(my!==tripId || curPage!==id) return;
     pageCache[key]=d; clearInterval(rotTimer);
     (readSet[dateKey()]=readSet[dateKey()]||{})[id]=true;
@@ -586,11 +634,12 @@ function wordBox(list){
   list=arr(list).filter(w=>w&&w.term); if(!list.length) return '';
   return `<div class="wordbox"><h5>📖 Word Box</h5>${list.map(w=>`<div><b>${esc(w.term)}:</b> ${md(w.meaning)}</div>`).join('')}</div>`;
 }
-function renderPage(d){
+function renderPage(d,writing){
   const pg=PAGE[d.id]||PAGE[curPage];
   let h=`<div class="pagehead"><div><div class="kicker">${pg.sec.ic} ${esc(pg.sec.name)} · Page ${pg.idx+1} of 2</div><h3 data-read>${esc(pg.title)}</h3></div><button class="btn small speak noprint" onclick="listen('pageBody')">🔊 Hear this page</button></div>`;
   if(d.intro) h+=`<p class="intro" data-read>${md(d.intro)}</p>`;
-  h+=`<div class="stories">${arr(d.stories).map((s,i)=>`<div class="story" id="story-${i}"><div class="ph"></div><h4 data-read>${md(s.headline)}</h4><p data-read>${md(s.body)}</p></div>`).join('')}</div>`;
+  h+=`<div class="stories">${arr(d.stories).filter(s=>s&&s.headline).map((s,i)=>`<div class="story" id="story-${i}"><div class="ph"></div><h4 data-read>${md(s.headline)}</h4><p data-read>${md(s.body||'')}</p></div>`).join('')}</div>`;
+  if(writing) return h+`<p class="writing">✍️ The reporter is still writing this page...</p>`;
   if(d.trend&&d.trend.name) h+=`<div class="trend"><h5>Trend of the Moment</h5><div class="name" data-read>${esc(d.trend.name)}</div><p style="margin:4px 0 0" data-read>${md(d.trend.why)}</p></div>`;
   if(arr(d.looks).length) h+=`<div class="looks">${arr(d.looks).slice(0,3).map(l=>`<div><b>${esc(l.label)}</b><span data-read>${md(l.text)}</span></div>`).join('')}</div>`;
   if(d.grooming&&d.grooming.text) h+=`<div class="wordbox"><h5>💄 ${esc(d.grooming.title||'Grooming')}</h5><div data-read>${md(d.grooming.text)}</div></div>`;
