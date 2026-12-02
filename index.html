@@ -103,8 +103,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lora:wght@400;600;700&family=Libre+Franklin:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F3EAD3; --paper2:#FBF6E8; --paper3:#E9DDBF; --ink:#1E1B16; --ink2:#3A342A; --muted:#5A5244;
-  --rule:#2B261F; --red:#9E2A2B; --red2:#7E1F20; --gold:#B8862B; --line:#CDBF9C; --green:#3D6B4F; --z:1;
+  --paper:#E8E6E1; --paper2:#F5F4F0; --paper3:#DCDAD4; --ink:#1E1B16; --ink2:#3A342A; --muted:#5A5244;
+  --rule:#2B261F; --red:#9E2A2B; --red2:#7E1F20; --gold:#B8862B; --line:#C9C6BE; --green:#3D6B4F; --z:1;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -156,7 +156,7 @@ b,strong{font-weight:700}
 .modes button{border:2px solid var(--ink);background:var(--paper);border-radius:12px;padding:13px 8px;font-weight:800;font-size:18px;color:var(--ink)}
 .modes button small{display:block;font-weight:500;font-size:15px;color:var(--muted)}
 .modes button.on{background:var(--ink);color:var(--paper2)}
-.modes button.on small{color:#E9DDBF}
+.modes button.on small{color:#DCDAD4}
 .fields{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
 .field label{display:block;font:700 16px 'Libre Franklin';margin-bottom:5px}
 .field select,.field input{font-size:19px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
@@ -168,7 +168,7 @@ b,strong{font-weight:700}
 .chip .ic{font-size:26px;display:block;margin-bottom:4px}
 .chip small{display:block;font-weight:500;color:var(--muted);font-size:14px;margin-top:3px}
 .chip.on{background:var(--ink);color:var(--paper2)}
-.chip.on small{color:#E9DDBF}
+.chip.on small{color:#DCDAD4}
 .qrow{display:flex;gap:8px;align-items:stretch}
 .qrow textarea,.qrow input{flex:1;font-size:19px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-family:'Lora',serif;resize:vertical;min-height:52px;min-width:0}
 .mic{border:2px solid var(--red);background:#fff;color:var(--red);border-radius:10px;width:54px;font-size:22px;flex-shrink:0}
@@ -180,11 +180,13 @@ b,strong{font-weight:700}
 /* travel overlay */
 #travel{position:fixed;inset:0;background:radial-gradient(circle at center,#3a2f22 0%,#120f0b 75%);display:none;align-items:center;justify-content:center;z-index:50;color:var(--paper2);text-align:center;padding:20px}
 #travel.on{display:flex}
+body.inframe #travel{align-items:flex-start;padding-top:140px}
+body.inframe #modal{background:rgba(20,16,10,.6)}
 .dialbig{width:200px;height:200px;border-radius:50%;border:8px solid var(--gold);margin:0 auto 18px;position:relative;box-shadow:0 0 40px rgba(184,134,43,.6);background:repeating-conic-gradient(from 0deg,#2a241c 0 10deg,#3a3226 10deg 20deg)}
 .dialbig:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:86px;background:var(--red);transform-origin:50% 100%;margin-left:-3px;margin-top:-86px;border-radius:3px;animation:spin .6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .counter{font:900 72px 'Playfair Display';letter-spacing:2px}
-.dest{font:700 19px 'Libre Franklin';color:#E9DDBF;margin-top:6px}
+.dest{font:700 19px 'Libre Franklin';color:#DCDAD4;margin-top:6px}
 
 /* paper */
 #paper{display:none;margin-top:10px}
@@ -200,7 +202,7 @@ b,strong{font-weight:700}
 .masthead .dateline{font:700 17px 'Libre Franklin';border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:5px 0;margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .welcome{font-size:21px;margin:14px 0 6px;text-align:center;font-style:italic}
 .bigpic{border:2px solid var(--rule);padding:10px 14px;margin:10px 0;background:var(--paper)}
-.note{display:flex;gap:10px;align-items:flex-start;background:#FFF9E6;border:1px dashed var(--gold);border-radius:8px;padding:9px 12px;font:500 16px 'Libre Franklin';color:var(--ink2);margin:10px 0}
+.note{display:flex;gap:10px;align-items:flex-start;background:#FBFAF6;border:1px dashed var(--gold);border-radius:8px;padding:9px 12px;font:500 16px 'Libre Franklin';color:var(--ink2);margin:10px 0}
 .badge{display:inline-block;font:800 13px 'Libre Franklin';text-transform:uppercase;letter-spacing:.6px;padding:3px 8px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
 .badge.strong{color:var(--green)}.badge.some{color:var(--gold)}.badge.limited{color:var(--red)}
 .kicker{font:800 14px 'Libre Franklin';text-transform:uppercase;letter-spacing:1.5px;color:var(--red)}
@@ -256,7 +258,7 @@ b,strong{font-weight:700}
 .deeper button:hover{background:var(--red);color:#fff}
 .srcline{font:500 15px 'Libre Franklin';color:var(--muted);margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .loading{padding:24px 0}
-.loading .bar{height:16px;background:linear-gradient(90deg,var(--paper3),#f7efda,var(--paper3));background-size:200% 100%;animation:shimmer 1.4s infinite;margin:9px 0;border-radius:3px}
+.loading .bar{height:16px;background:linear-gradient(90deg,var(--paper3),#eceae5,var(--paper3));background-size:200% 100%;animation:shimmer 1.4s infinite;margin:9px 0;border-radius:3px}
 @keyframes shimmer{to{background-position:-200% 0}}
 .loading p{font:700 17px 'Libre Franklin';color:var(--muted);margin:0}
 .secerr{font:700 16px 'Libre Franklin';color:var(--red)}
@@ -621,7 +623,7 @@ function startRotator(){ clearInterval(rotTimer); let i=0; rotTimer=setInterval(
 /* ---------- the trip ---------- */
 function animateTravel(fromYear,toYear,label,place,done){
   $('dest').textContent='Destination: '+label+' · '+place;
-  $('travel').classList.add('on');
+  $('travel').classList.add('on'); frameTop();
   const start=performance.now(), dur=Math.abs(fromYear-toYear)<3?1300:2400;
   (function tick(now){
     const p=Math.min(1,(now-start)/dur), e=1-Math.pow(1-p,3), v=Math.round(fromYear+(toYear-fromYear)*e);
@@ -746,7 +748,7 @@ async function moreHighlights(id,key,my){
 async function openPage(id){
   stopRead();
   curPage=id; const pg=PAGE[id], key=dateKey()+'|'+id, my=tripId;
-  renderTOC(); $('turn').innerHTML='';
+  renderTOC(); $('turn').innerHTML=''; frameTop();
   $('pageBody').innerHTML=`<div class="pagehead"><div><div class="kicker">${pg.sec.ic} ${esc(pg.sec.name)} · Page ${pg.idx+1} of 2</div><h3>${esc(pg.title)}</h3></div></div>`+
     (pageCache[key]?loadingHTML():`<div class="waitbox"><p class="msg">⏳ It takes 30 seconds or so to put together the top stories and photos. While you wait, here are some quick highlights of ${esc(trip.label)}...</p><div class="hl" id="hlBox"></div></div>`+loadingHTML());
   startRotator();
@@ -886,7 +888,7 @@ async function openDeeper(topic,ctx){
   stopRead();
   const title=PAGE[curPage].title;
   $('mbox').innerHTML=`<button class="btn small dark close" onclick="closeModal()">Close</button><div class="kicker">${esc(title)} · Dig deeper</div><h3>${esc(topic)}</h3><p class="hint" style="margin:0">⏳ Our reporter is writing this feature story. It takes about 20 seconds.</p>${loadingHTML('Our reporter is on the story...')}`;
-  $('modal').classList.add('on'); $('modal').scrollTop=0; startRotator();
+  $('modal').classList.add('on'); $('modal').scrollTop=0; startRotator(); frameTop();
   try{
     const d=await api({action:'deeper',topic,sectionTitle:title,context:ctx||$('pageBody').innerText.slice(0,3500)});
     clearInterval(rotTimer);
@@ -1087,6 +1089,17 @@ function backToStart(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ---------- fit the website frame ---------- */
+(function(){
+  if(window.parent===window) return;
+  document.body.classList.add('inframe');
+  let last=0;
+  const send=()=>{ const h=Math.ceil(document.documentElement.scrollHeight); if(Math.abs(h-last)>4){ last=h; parent.postMessage({type:'tm-height',h},'*'); } };
+  try{ new ResizeObserver(send).observe(document.body); }catch(e){ setInterval(send,800); }
+  window.addEventListener('load',send); setTimeout(send,300);
+})();
+function frameTop(){ if(window.parent!==window) parent.postMessage({type:'tm-top'},'*'); }
 
 buildSetup();
 </script>

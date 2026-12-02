@@ -98,9 +98,10 @@ function pagePrompt(id, pg, base, narrator) {
 This is ONE full page of the newspaper: section "${pg.section}", page "${pg.title}". Cover: ${pg.brief}.
 Old-timer for this page: ${narrator}.
 For each story, "photo" is a short search for a photo archive (Library of Congress, Wikimedia Commons) that matches photo TITLES literally: use proper names with Capital Letters for famous people, events or places (for example "Dwight Eisenhower", "Brooklyn Dodgers 1955"), or a plain physical thing plus decade for everyday life (for example "1950s kitchen", "farm family 1930s"). Before photography (before about 1840), use artwork words (for example "Roman mosaic", "colonial painting").
+Keep every field to the length asked; do not add extra fields or commentary.
 Reply with ONLY a JSON object:
 {"intro": "2 sentences setting the scene for this page",
- "stories": [exactly 4 objects {"headline": "newspaper-style headline", "body": "a rich paragraph of 6-8 sentences with real, specific detail", "photo": "2-4 word archive search"}],
+ "stories": [exactly 4 objects {"headline": "newspaper-style headline", "body": "one rich paragraph of 6 to 8 sentences (never more than 8) with real, specific detail", "photo": "2-4 word archive search"}],
  "didYouKnow": "one surprising true fact from this page, 1-2 sentences",${extra}
  "oldTimer": {"name": "${narrator}", "quote": "2-3 sentences in their warm voice"},
  "wordBox": [2 to 4 objects {"term": "word from this page", "meaning": "plain-English meaning"}],
@@ -139,7 +140,7 @@ ${oldTimesNote(when)}`;
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
       model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
-      max_tokens: 3200, stream: true, system: SAFETY,
+      max_tokens: 7000, stream: true, thinking: { type: 'disabled' }, system: SAFETY,
       messages: [{ role: 'user', content: pagePrompt(id, pg, base, narrator) + '\n\nFormatting rule: inside text values never use double quote marks; use single quotes instead. Reply with ONLY the JSON object.' }]
     })
   });
