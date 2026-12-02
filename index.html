@@ -412,6 +412,8 @@ const NARR = {
   'Grandma Rose':{c:'#9E2A2B',i:'GR'}, 'Grandpa Walt':{c:'#3D6B4F',i:'GW'},
   'Miss Hattie':{c:'#6B4C8A',i:'MH'}, 'Mr. Ray':{c:'#2F5A7A',i:'MR'}
 };
+// Streaming is off for now: Vercel holds the words back until the page is done, which doubled the wait.
+const USE_STREAM = false;
 const LOAD_LINES = ['Our reporter is checking the archives...','Setting the type...','Inking the presses...','Digging through old photographs...','Asking the old-timers what they remember...','Folding the paper...'];
 
 let mode='season', startSec='front', trip=null, edition=null, compareData=null, tripId=0;
@@ -625,6 +627,7 @@ async function openPage(id){
     let d=pageCache[key];
     if(!d){
       try{
+        if(!USE_STREAM) throw new Error('streaming off');
         d=await streamPageData(id,p=>{
           if(my!==tripId || curPage!==id || !arr(p.stories).length) return;
           clearInterval(rotTimer);
