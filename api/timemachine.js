@@ -6,16 +6,29 @@ const DEFAULT_MODEL = 'claude-sonnet-5-5';
 
 const NARRATORS = ['Grandma Rose', 'Grandpa Walt', 'Miss Hattie', 'Mr. Ray'];
 
-const SECTIONS = {
-  headlines: { title: 'Front Page Headlines', kind: 'standard', brief: 'the big national news: government and leaders, elections, war and peace, major events, disasters, and what people were talking about' },
-  science: { title: 'Science, Tech & Inventions', kind: 'standard', brief: 'new inventions, science discoveries, engineering projects, new machines and gadgets, transportation and communication technology of the time' },
-  popculture: { title: 'Pop Culture & Fun', kind: 'standard', brief: 'sports, movies, theater and shows, music and radio or TV, stars of the day, games, fads and fun things people did' },
-  health: { title: 'Health & Medicine', kind: 'standard', brief: 'how people stayed healthy, doctors and hospitals, common illnesses, new medicines or medical discoveries, what a doctor visit was like, life expectancy' },
-  everyday: { title: 'Everyday Living', kind: 'pair', left: 'In the City', right: 'In the Country', brief: 'daily life compared in cities versus rural areas and farms: homes, kitchens, chores, food, shopping, getting around, school' },
-  work: { title: 'Work & Business', kind: 'pair', left: 'At the Office', right: 'At the Factory', brief: 'work compared in offices (clerks, typists, managers, how business got done) versus factories and blue-collar jobs (shifts, machines, safety, pay)' },
-  family: { title: 'Family Life & Going Out', kind: 'family', brief: 'home and family routines, what kids did, toys and games, mealtime, holidays, what people wore, and what going out was like (where people went for a night out or a weekend). Do not cover dating.' },
-  nophones: { title: 'No Cell Phones? No Problem!', kind: 'nophones', brief: 'the everyday things people of that time did NOT have yet that we take for granted, what they did instead, and how they still had a good time' }
+const PAGES = {
+  gov: { section: 'Front Page', title: 'Government & Politics', brief: 'the national government and leaders, elections and campaigns, new laws, court decisions, big debates of the day and how ordinary people felt about them' },
+  war: { section: 'Front Page', title: 'War & Big Events', brief: 'wars, conflicts and peace efforts, the military, world events touching the country, disasters and the big national moments everyone talked about' },
+  tech: { section: 'Science', title: 'Technology', brief: 'new machines, gadgets and home appliances, communication (telegraph, phone, radio, TV, computers as fits the time) and engineering projects. Leave cars, trains, ships and planes to the Travel Conditions pages.' },
+  innov: { section: 'Science', title: 'Other Innovations', brief: 'science discoveries, exploration, space or flight, new materials, farming and food science, and clever new ideas changing daily life' },
+  sports: { section: 'Pop Culture', title: 'Sports', brief: 'the popular sports, big games and champions, star athletes, how people followed sports (in person, newspaper, radio, TV), and sports kids played' },
+  ent: { section: 'Pop Culture', title: 'Entertainment', brief: 'movies, music, radio and TV, recordings, stars of the day, dances, fads and crazes. Leave theater, circuses and fairs to The Weekend pages.' },
+  prevent: { section: 'Health', title: 'Preventive Healthcare', brief: 'how people tried to stay healthy: hygiene, diet beliefs, exercise, home remedies, public health campaigns, vaccines, and what a checkup or doctor visit was like' },
+  medinnov: { section: 'Health', title: 'Medical Innovation', brief: 'new medicines, treatments, hospitals and surgery, medical discoveries and the doctors and scientists behind them, and how long people lived' },
+  urban: { section: 'Everyday Living', title: 'Urban Life', prices: true, brief: 'daily life in the cities: homes and apartments, kitchens and chores, food and shopping, getting around, school, neighborhoods' },
+  rural: { section: 'Everyday Living', title: 'Rural Life', prices: true, brief: 'daily life in the country and on farms: homes, chores, farm work, food, the general store, getting to town, one-room or country schools' },
+  office: { section: 'Work', title: 'At the Office', brief: 'office and white-collar work: clerks, typists and secretaries, managers, bankers and shopkeepers, office machines, how business got done, hours and pay' },
+  factory: { section: 'Work', title: 'At the Factory', brief: 'factory, mill, mine and blue-collar work: the machines, shifts and hours, safety, unions, pay, and what the work felt like' },
+  home: { section: 'Family Life', title: 'Home & Family', brief: 'family routines, mealtime, what kids did after school, toys and games, chores, holidays and celebrations at home' },
+  kids: { section: 'Family Life', title: 'Kids & Growing Up', brief: 'what childhood was like: school and lessons, toys and games, chores and allowance, what kids did for fun, and how growing up then was different. No dating.' },
+  women: { section: 'Fashion', title: "Women's Fashion", fashion: 'women', brief: "what women and girls wore: everyday casual clothes, dressing up and Sunday best, fancy and formal outfits, hairstyles, hats and accessories, makeup and perfume" },
+  men: { section: 'Fashion', title: "Men's Fashion", fashion: 'men', brief: "what men and boys wore: everyday casual clothes, work and dress-up clothes, fancy and formal outfits, hats and hairstyles, colognes, shaving and grooming" },
+  road: { section: 'Travel Conditions', title: 'On the Road', maps: true, brief: 'cars and what they cost, buses, streetcars, horses and wagons as fits the time, roads and highways and what condition they were in, road maps and how people found their way, gas stations, traffic rules and road trips. For at least one story, the photo search should be a road map of that time and place (for example "1950s highway map")' },
+  rails: { section: 'Travel Conditions', title: 'Rails, Ships & Skies', brief: 'trains and stations, ocean liners, ferries and boats, and air travel as fits the time: what a ticket cost and what the trip was like' },
+  parks: { section: 'The Weekend', title: 'Amusement Parks & Fairs', brief: 'amusement parks and their rides, boardwalks, county and state fairs, world fairs and expos, the midway, the food and what it cost' },
+  shows: { section: 'The Weekend', title: 'Circuses, Shows & Theater', brief: 'the circus coming to town, traveling shows, vaudeville or music halls, plays, Broadway or the big stage of that country, and big touring productions' }
 };
+const PAGE_IDS = Object.keys(PAGES);
 
 const SAFETY = `You are the editor of "The Time Machine Gazette", inside "The Time Machine", a Learn...Wow! learning tool for everyone from teens to grandparents.
 The visitor travels to a past time and place and you write their custom newspaper so they can FEEL what life was like, not just read facts.
@@ -26,6 +39,7 @@ Rules:
 - Be honest about the past: include hardships and who was left out (for example segregation, child labor, women's limits, poverty) in an age-appropriate way, without lecturing. Hard times and good times can both be true.
 - National level only: the whole country (or empire, kingdom or civilization), not one town.
 - Family-friendly. War, crime and disasters are covered gently and without graphic detail. No dating content.
+- Fashion pages describe clothes, hair, makeup and grooming respectfully, with no body-shaming.
 - Wrap 2 or 3 key words per paragraph in **double asterisks** so they show in bold.
 - The old-timers (Grandma Rose, Grandpa Walt, Miss Hattie, Mr. Ray) are made-up friendly characters. When the time is within living memory (about the last 90 years), they speak as if they lived it ("Oh, I remember..."). When it is older, they pass along what their great-grandparents told them or what they read ("My great-grandpa used to say..."). Their quotes add feeling and everyday detail, never new facts that are not true.`;
 
@@ -131,50 +145,24 @@ function clean(s, max) {
 const CONF = `"confidence": "strong" if well documented, "some" if some details are estimated, "limited" if records are thin,
  "sourceNote": "one short honest sentence on how sure we can be and why"`;
 
-function sectionPrompt(id, sec, base, narrator) {
-  const shared = `${base}
-Section: "${sec.title}". Cover: ${sec.brief}.
-Old-timer for this section: ${narrator}.`;
-  const tail = `"oldTimer": {"name": "${narrator}", "quote": "2-3 sentences in their warm voice"},
- "wordBox": [2 to 4 objects {"term": "word from this section", "meaning": "plain-English meaning"}],
- "deeper": [exactly 4 short dig-deeper topics from this section, 2-5 words each],
+function pagePrompt(id, pg, base, narrator) {
+  const extra = pg.prices
+    ? `\n "prices": [exactly 8 objects {"item": "an everyday item or service", "price": "about how much, in that time's money", "note": "short note, e.g. a day's pay"}],\n "earnings": "one sentence: about what a typical worker earned then, so the prices make sense",`
+    : pg.fashion
+    ? `\n "trend": {"name": "the one look everybody wanted then, 2-5 words", "why": "2 sentences on why it was the rage"},\n "looks": [exactly 3 objects {"label": "Everyday casual" | "Dressing up" | "Fancy night out", "text": "2-3 sentences describing the outfit"}],\n "grooming": {"title": "${pg.fashion === 'women' ? 'Makeup & Perfume' : 'Colognes & Grooming'}", "text": "2-3 sentences"},`
+    : '';
+  return `${base}
+This is ONE full page of the newspaper: section "${pg.section}", page "${pg.title}". Cover: ${pg.brief}.
+Old-timer for this page: ${narrator}.
+For each story, "photo" is a short search for a photo archive (Library of Congress, Wikimedia Commons) that matches photo TITLES literally: use proper names with Capital Letters for famous people, events or places (for example "Dwight Eisenhower", "Brooklyn Dodgers 1955"), or a plain physical thing plus decade for everyday life (for example "1950s kitchen", "farm family 1930s"). Before photography (before about 1840), use artwork words (for example "Roman mosaic", "colonial painting").
+Reply with ONLY a JSON object:
+{"intro": "2 sentences setting the scene for this page",
+ "stories": [exactly 4 objects {"headline": "newspaper-style headline", "body": "a rich paragraph of 6-8 sentences with real, specific detail", "photo": "2-4 word archive search"}],
+ "didYouKnow": "one surprising true fact from this page, 1-2 sentences",${extra}
+ "oldTimer": {"name": "${narrator}", "quote": "2-3 sentences in their warm voice"},
+ "wordBox": [2 to 4 objects {"term": "word from this page", "meaning": "plain-English meaning"}],
+ "deeper": [exactly 4 short dig-deeper topics from this page, 2-5 words each],
  ${CONF}}`;
-  if (sec.kind === 'pair') {
-    const prices = id === 'everyday'
-      ? `\n "prices": [exactly 8 objects {"item": "an everyday item or service", "price": "about how much, in that time's money", "note": "short note, e.g. a day's pay"}],\n "earnings": "one sentence: about what a typical worker earned then, so the prices make sense",`
-      : '';
-    return `${shared}
-Compare the two sides: "${sec.left}" and "${sec.right}".
-Reply with ONLY a JSON object:
-{"intro": "2 sentences setting the scene",
- "left": {"label": "${sec.left}", "stories": [exactly 2 objects {"headline": "newspaper-style headline", "body": "a rich paragraph of 5-7 sentences with real everyday detail"}]},
- "right": {"label": "${sec.right}", "stories": [exactly 2 objects {"headline": "...", "body": "5-7 sentences"}]},${prices}
- ${tail}`;
-  }
-  if (sec.kind === 'family') {
-    return `${shared}
-Reply with ONLY a JSON object:
-{"intro": "2 sentences setting the scene",
- "stories": [exactly 3 objects {"headline": "newspaper-style headline", "body": "a rich paragraph of 5-7 sentences"}], one about home and kids, one about toys, games and holidays, one about going out,
- "wore": {"women": "1-2 sentences on what women and girls wore", "men": "1-2 sentences on what men and boys wore", "kids": "1-2 sentences on what children wore to school and play"},
- ${tail}`;
-  }
-  if (sec.kind === 'nophones') {
-    return `${shared}
-Pick things that truly did not exist yet or were rare for regular people at this exact time (for very old times, things like electric lights, running water, cars, radio could fit).
-Reply with ONLY a JSON object:
-{"intro": "2 sentences, starting with something like: That's right, no cell phones!",
- "didntHave": [exactly 6 objects {"thing": "something we have today", "instead": "2 sentences on what people did instead back then"}],
- "goodTimes": [exactly 4 short sentences about how people still had a good time, with real examples from that time],
- "lesson": "one warm sentence about what we can learn from them",
- ${tail}`;
-  }
-  return `${shared}
-Reply with ONLY a JSON object:
-{"intro": "1-2 sentences setting the scene",
- "stories": [exactly 3 objects {"headline": "newspaper-style headline", "body": "a rich paragraph of 5-7 sentences with real detail"}],
- "didYouKnow": "one surprising true fact from this section, 1-2 sentences",
- ${tail}`;
 }
 
 module.exports = async (req, res) => {
@@ -219,13 +207,14 @@ Reply with ONLY a JSON object:
       return res.status(200).json(out);
     }
 
-    if (action === 'section') {
-      const id = String(body.section || '');
-      const sec = SECTIONS[id];
-      if (!sec) return res.status(400).json({ error: 'Unknown section.' });
-      const n = Math.max(0, Object.keys(SECTIONS).indexOf(id)) % NARRATORS.length;
-      const out = await callClaude(SAFETY, sectionPrompt(id, sec, base, NARRATORS[n]), 2600);
-      out.id = id; out.title = sec.title; out.kind = sec.kind;
+    if (action === 'page') {
+      const id = String(body.page || '');
+      const pg = PAGES[id];
+      if (!pg) return res.status(400).json({ error: 'Unknown page.' });
+      const narrator = NARRATORS[PAGE_IDS.indexOf(id) % NARRATORS.length];
+      const out = await callClaude(SAFETY, pagePrompt(id, pg, base, narrator), 3200);
+      out.id = id; out.title = pg.title; out.section = pg.section;
+      out.era = when.label + ', ' + place; out.maps = !!pg.maps;
       return res.status(200).json(out);
     }
 
@@ -234,7 +223,7 @@ Reply with ONLY a JSON object:
       const sectionTitle = clean(body.sectionTitle, 80);
       if (!topic) return res.status(400).json({ error: 'Pick a topic to dig into.' });
       const prompt = `${base}
-The reader is in the "${sectionTitle}" section and wants to dig deeper into: "${topic}".
+The reader is on the "${sectionTitle}" page and wants to dig deeper into: "${topic}".
 What they already read (do not repeat it):
 ${context || '(nothing yet)'}
 Write a feature story about twice as long as a normal section story, with NEW details.
