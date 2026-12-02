@@ -119,6 +119,7 @@ async function callClaudeOnce(system, prompt, maxTokens, model) {
     body: JSON.stringify({
       model: model || process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
       max_tokens: maxTokens,
+      thinking: { type: 'disabled' }, // no hidden thinking first: faster, and it can't use up the room for the answer
       system,
       messages: [{ role: 'user', content: prompt + '\n\nFormatting rule: inside text values never use double quote marks; use single quotes instead.' }]
     })
