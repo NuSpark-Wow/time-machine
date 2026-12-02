@@ -138,6 +138,48 @@ async function callClaude(system, prompt, maxTokens) {
   throw last;
 }
 
+// Streams the page as the AI writes it, so stories can appear on screen right away.
+// The page puts the pieces together as they arrive; if anything goes wrong it asks again the normal way.
+async function streamPage(res, prompt, maxTokens) {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return res.status(500).json({ error: 'The Time Machine is not set up yet.' });
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
+      max_tokens: maxTokens, stream: true, system: SAFETY,
+      messages: [{ role: 'user', content: prompt + '\n\nFormatting rule: inside text values never use double quote marks; use single quotes instead. Reply with ONLY the JSON object.' }]
+    })
+  });
+  if (!r.ok || !r.body) {
+    console.error('Stream start failed', r.status);
+    return res.status(r.status === 429 || r.status === 529 ? 503 : 502).json({ error: 'busy' });
+  }
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('X-Accel-Buffering', 'no');
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
+        if (!line.startsWith('data:')) continue;
+        let ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
+        if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') res.write(ev.delta.text);
+      }
+    }
+  } catch (e) { console.error('Stream broke', e.message); }
+  res.end();
+}
+
 function clean(s, max) {
   return String(s || '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
@@ -212,6 +254,7 @@ Reply with ONLY a JSON object:
       const pg = PAGES[id];
       if (!pg) return res.status(400).json({ error: 'Unknown page.' });
       const narrator = NARRATORS[PAGE_IDS.indexOf(id) % NARRATORS.length];
+      if (body.stream) return streamPage(res, pagePrompt(id, pg, base, narrator), 3200);
       const out = await callClaude(SAFETY, pagePrompt(id, pg, base, narrator), 3200);
       out.id = id; out.title = pg.title; out.section = pg.section;
       out.era = when.label + ', ' + place; out.maps = !!pg.maps;
