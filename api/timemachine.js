@@ -141,7 +141,7 @@ async function callClaudeOnce(system, prompt, maxTokens, model) {
 async function callClaude(system, prompt, maxTokens, model) {
   let last;
   let p = prompt;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 2; i++) {
     try { return await callClaudeOnce(system, p, Math.round(maxTokens * (1 + i * 0.5)), model); }
     catch (e) {
       last = e; console.error('Attempt ' + (i + 1) + ' failed:', e.message);
@@ -170,9 +170,10 @@ function pagePrompt(id, pg, base, narrator) {
 This is ONE full page of the newspaper: section "${pg.section}", page "${pg.title}". Cover: ${pg.brief}.
 Old-timer for this page: ${narrator}.
 For each story, "photo" is a short search for a photo archive (Library of Congress, Wikimedia Commons) that matches photo TITLES literally: use proper names with Capital Letters for famous people, events or places (for example "Dwight Eisenhower", "Brooklyn Dodgers 1955"), or a plain physical thing plus decade for everyday life (for example "1950s kitchen", "farm family 1930s"). Before photography (before about 1840), use artwork words (for example "Roman mosaic", "colonial painting").
+Keep every field to the length asked; do not add extra fields or commentary.
 Reply with ONLY a JSON object:
 {"intro": "2 sentences setting the scene for this page",
- "stories": [exactly 4 objects {"headline": "newspaper-style headline", "body": "a rich paragraph of 6-8 sentences with real, specific detail", "photo": "2-4 word archive search"}],
+ "stories": [exactly 4 objects {"headline": "newspaper-style headline", "body": "one rich paragraph of 6 to 8 sentences (never more than 8) with real, specific detail", "photo": "2-4 word archive search"}],
  "didYouKnow": "one surprising true fact from this page, 1-2 sentences",${extra}
  "oldTimer": {"name": "${narrator}", "quote": "2-3 sentences in their warm voice"},
  "wordBox": [2 to 4 objects {"term": "word from this page", "meaning": "plain-English meaning"}],
@@ -217,7 +218,7 @@ Reply with ONLY a JSON object:
  "weather": "one short line on the season or typical weather, only if sensible, otherwise empty",
  "oldNewspaper": ${oldTimesNote(when) ? 'true' : 'false'},
  ${CONF}}`;
-      const out = await callClaude(SAFETY, prompt, 900, pageModel());
+      const out = await callClaude(SAFETY, prompt, 1500, pageModel());
       out.label = when.label;
       return res.status(200).json(out);
     }
@@ -227,7 +228,7 @@ Reply with ONLY a JSON object:
       const pg = PAGES[id];
       if (!pg) return res.status(400).json({ error: 'Unknown page.' });
       const narrator = NARRATORS[PAGE_IDS.indexOf(id) % NARRATORS.length];
-      const out = await callClaude(SAFETY, pagePrompt(id, pg, base, narrator), 3200, pageModel());
+      const out = await callClaude(SAFETY, pagePrompt(id, pg, base, narrator), 7000, pageModel());
       out.id = id; out.title = pg.title; out.section = pg.section;
       out.era = when.label + ', ' + place; out.maps = !!pg.maps;
       return res.status(200).json(out);
@@ -254,6 +255,19 @@ Reply with ONLY a JSON object:
       return res.status(200).json(out);
     }
 
+    if (action === 'highlights') {
+      const id = String(body.page || '');
+      const pg = PAGES[id];
+      const topic = pg ? `${pg.section}: ${pg.title} (${pg.brief})` : 'everyday life';
+      const prompt = `${base}
+Give 4 quick, surprising highlights about this time and place that fit this topic: ${topic}.
+Each one is a single short sentence a reader can take in at a glance (under 22 words), true and specific. Say "about" for estimates.
+Reply with ONLY a JSON object:
+{"items": [exactly 4 objects {"icon": "one emoji", "text": "the highlight"}]}`;
+      const out = await callClaude(SAFETY, prompt, 800, pageModel());
+      return res.status(200).json(out);
+    }
+
     if (action === 'compare') {
       const prompt = `${base}
 Make a THEN vs. NOW comparison between that time and today (2026), across everyday life.
@@ -263,7 +277,7 @@ Reply with ONLY a JSON object:
  "rows": [exactly 8 objects {"topic": "2-4 words, e.g. Getting the news", "icon": "one emoji", "then": "2 sentences about that time, with a price or detail when known", "now": "1-2 sentences about today", "app": "short label for the phone screen, e.g. News app, Grocery app, Video call"}],
  "takeaway": "one warm sentence about what changed and what stayed the same"}
 Use topics like: a loaf of bread, getting the news, talking to someone far away, listening to music, getting around, a kid after school, a workday, a night of fun. Adjust them to fit the time.`;
-      const out = await callClaude(SAFETY, prompt, 2000, pageModel());
+      const out = await callClaude(SAFETY, prompt, 3500, pageModel());
       return res.status(200).json(out);
     }
 
