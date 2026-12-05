@@ -34,7 +34,7 @@
     var title = reason === "budget" ? "You've reached this month's limit" : reason === "preview" ? "This is a members feature" : "You've used your tries";
     var text = reason === "budget"
       ? "Your membership has hit its monthly usage limit. It resets at the start of next month. Questions? Contact us at nusparklearnwow.com/support."
-      : "Join LearnWow to unlock all 40+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
+      : "Join LearnWow to unlock all 50+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
     var box = document.createElement("div");
     box.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:rgba(10,25,60,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif");
     var btn = "display:inline-block;margin:6px;padding:14px 28px;border-radius:40px;font-weight:800;font-size:17px;text-decoration:none;";
@@ -67,7 +67,7 @@
       nudged = true;
       var n = document.createElement("div");
       n.setAttribute("style", "position:fixed;left:12px;bottom:58px;z-index:2147483646;max-width:300px;background:#fff;color:#123166;border-radius:14px;padding:12px 14px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.3);border-top:4px solid #F2B33D");
-      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 40+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
+      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 50+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
       n.querySelector("button").onclick = function () { n.remove(); };
       (document.body || document.documentElement).appendChild(n);
       setTimeout(function () { if (n.parentNode) n.remove(); }, 15000);
@@ -227,6 +227,52 @@ body.inframe #modal{background:rgba(20,16,10,.6)}
 .story h4{font-size:25px;margin-bottom:6px}
 .story p{margin:0;text-align:justify;hyphens:auto}
 .story figure{margin:0 0 10px}
+/* moving hourglass (Learn...Wow! waiting indicator) */
+.hg{display:inline-block;width:34px;height:48px;position:relative;animation:hgflip 2.4s ease-in-out infinite;flex:none}
+.hg:before,.hg:after{content:"";position:absolute;left:0;width:34px;height:22px;border:3px solid #9E2A2B;box-sizing:border-box}
+.hg:before{top:0;border-radius:4px 4px 50% 50%/4px 4px 100% 100%;background:linear-gradient(#1E1B16,#1E1B16) center bottom/100% 0 no-repeat;animation:hgdrain 2.4s linear infinite}
+.hg:after{bottom:0;border-radius:50% 50% 4px 4px/100% 100% 4px 4px;background:linear-gradient(#1E1B16,#1E1B16) center bottom/100% 0 no-repeat;animation:hgfill 2.4s linear infinite}
+.loading.small .hg{transform:scale(.75);animation-name:hgflipsm}
+.hg-sm{transform:scale(.5);margin:-12px -8px;animation-name:hgflipxs}
+@keyframes hgdrain{0%{background-size:100% 70%}80%,100%{background-size:100% 0}}
+@keyframes hgfill{0%{background-size:100% 0}80%,100%{background-size:100% 70%}}
+@keyframes hgflip{0%,80%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+@keyframes hgflipsm{0%,80%{transform:scale(.75) rotate(0)}100%{transform:scale(.75) rotate(180deg)}}
+@keyframes hgflipxs{0%,80%{transform:scale(.5) rotate(0)}100%{transform:scale(.5) rotate(180deg)}}
+/* realistic AI image under each step photo */
+.photo .ph img.on{cursor:zoom-in}
+.ai-area{padding:0 10px 10px}
+.ai-btn{display:block;width:100%;border:2px solid #1E1B16;background:#fff;color:#1E1B16;border-radius:999px;padding:9px 12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;min-height:42px}
+.ai-btn:hover{background:#eef5fc}
+.ai-wait{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13.5px;font-weight:700;padding:6px 2px}
+.ai-pic img{width:100%;border-radius:10px;display:block;cursor:zoom-in;margin-top:4px}
+.ai-label{font-size:12px;color:#b45309;font-weight:800;margin:6px 0}
+.ai-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ai-dl{border:1px solid #c9d2db;background:#f4f7fa;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.ai-tweak{margin-top:8px}
+.ai-tweak label{display:block;font-size:12.5px;font-weight:800;color:var(--steel);margin-bottom:4px}
+.ai-trow{display:flex;gap:6px}
+.ai-trow input{flex:1;min-width:0;border:1px solid #c9d2db;border-radius:9px;padding:8px 9px;font:inherit;font-size:16px;outline:none}
+.ai-trow input:focus{border-color:#1E1B16}
+.ai-trow button{flex:none;border:0;border-radius:9px;background:#1E1B16;color:#fff;font-weight:800;padding:0 12px;cursor:pointer}
+.ai-trow button:disabled{opacity:.5}
+.ai-hint{font-size:11.5px;color:var(--soft);margin-top:4px}
+.ai-note{font-size:12.5px;color:#9a3412;margin-top:6px}
+/* tap to enlarge: opens right where the picture is */
+.lwlb{position:absolute;left:0;right:0;top:0;background:rgba(10,16,24,.93);display:none;z-index:99999;padding:0 12px}
+.lwlb-in{position:relative;max-width:1100px;margin:0 auto;padding:52px 0 24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lwlb img{width:100%;height:auto;border-radius:10px;background:#fff}
+.lwlb .x{position:absolute;top:4px;right:0;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:30px;cursor:pointer;line-height:1}
+.lwlb .lbl{color:#9E2A2B;font-size:13px;font-weight:700}
+.lwlb .dl{border:1px solid #9E2A2B;background:transparent;color:#9E2A2B;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
+.lwlb .hide,.ai-area .hide{display:none !important}
+@media print{.ai-btn,.ai-tweak,.ai-dl,.lwlb{display:none !important}}
+.story .ai-area{padding:0 0 10px}
+.story figure img{cursor:zoom-in}
+.loading .hg{margin-bottom:8px}
+.hide{display:none !important}
+@media print{.story .ai-area{display:none !important}}
+
 .story figure img{width:100%;max-height:340px;object-fit:cover;border:1px solid var(--rule);filter:sepia(.12);display:block;background:var(--paper3)}
 .story figcaption{font:500 13px 'Libre Franklin';color:var(--muted);margin-top:4px}
 .story figcaption a{color:var(--muted)}
@@ -490,6 +536,7 @@ body.inframe #modal{background:rgba(20,16,10,.6)}
   <div class="mbox" id="mbox"></div>
 </div>
 
+<div class="lwlb" id="lwlb"><div class="lwlb-in" id="lwlbIn"><button class="x" aria-label="Close" id="lwlbX">&times;</button><img id="lwlbImg" alt=""><div class="lbl hide" id="lwlbLbl">AI illustration, not a real photo</div><button class="dl hide" id="lwlbDl">&#11015; Download Picture</button></div></div>
 <script>
 const API = '/api/timemachine';
 const $ = id => document.getElementById(id);
@@ -616,7 +663,7 @@ async function api(payload){
   }
   throw lastErr;
 }
-function loadingHTML(t){ return `<div class="loading"><p class="rot">${esc(t||LOAD_LINES[0])}</p><div class="bar"></div><div class="bar" style="width:85%"></div><div class="bar" style="width:70%"></div></div>`; }
+function loadingHTML(t){ return `<div class="loading"><span class="hg hg-sm" aria-hidden="true"></span><p class="rot">${esc(t||LOAD_LINES[0])}</p><div class="bar"></div><div class="bar" style="width:85%"></div><div class="bar" style="width:70%"></div></div>`; }
 let rotTimer=null;
 function startRotator(){ clearInterval(rotTimer); let i=0; rotTimer=setInterval(()=>{ i=(i+1)%LOAD_LINES.length; document.querySelectorAll('.loading .rot').forEach(p=>p.textContent=LOAD_LINES[i]); },3200); }
 
@@ -814,9 +861,106 @@ function renderPage(d,writing){
   return h;
 }
 
+/* ---------- "See a Realistic AI Image" (Gemini, made only when tapped, kept for this visit only) ---------- */
+const aiMem = {};
+function aiEl(tag, props, ...kids){
+  const n = document.createElement(tag);
+  for (const k in (props || {})) {
+    if (k === "text") n.textContent = props[k];
+    else if (k === "class") n.className = props[k];
+    else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), props[k]);
+    else n.setAttribute(k, props[k]);
+  }
+  kids.forEach(c => n.append(c));
+  return n;
+}
+
+function aiArea(desc){
+  const key = desc.slice(0, 300);
+  const box = aiEl("div", { class: "ai-area" });
+  const btn = aiEl("button", { class: "ai-btn", type: "button", text: "✨ See a Realistic AI Image" });
+  const wait = aiEl("div", { class: "ai-wait hide" }, aiEl("span", { class: "hg hg-sm", "aria-hidden": "true" }), aiEl("span", { text: "Making a realistic picture (about 30 seconds)…" }));
+  const note = aiEl("div", { class: "ai-note hide" });
+  const pic = aiEl("div", { class: "ai-pic hide" });
+  box.append(btn, wait, pic, note);
+  let cur = null, tweaks = 0;
+  const show = d => {
+    cur = d; pic.innerHTML = "";
+    const im = aiEl("img", { src: "data:" + d.type + ";base64," + d.data, alt: "AI illustration", title: "Tap to see it bigger" });
+    im.addEventListener("click", () => openBig(im, cur));
+    const input = aiEl("input", { type: "text", maxlength: "200", autocomplete: "off", "aria-label": "Change the picture" });
+    const go = aiEl("button", { type: "button", text: "Update" });
+    const tweak = async () => {
+      const change = input.value.trim(); if (!change) return;
+      if (tweaks >= 4) { note.textContent = "That's the most changes for one picture."; note.classList.remove("hide"); return; }
+      go.disabled = true; note.classList.add("hide"); wait.classList.remove("hide");
+      try { const d2 = await callAi({ prompt: desc, edit: cur, change }); tweaks++; aiMem[key] = d2; show(d2); }
+      catch(e){ note.textContent = e.message; note.classList.remove("hide"); go.disabled = false; }
+      wait.classList.add("hide");
+    };
+    go.onclick = tweak; input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tweak(); } });
+    pic.append(im, aiEl("div", { class: "ai-label", text: "AI illustration, not a real photo" }),
+      aiEl("div", { class: "ai-row" }, aiEl("button", { class: "ai-dl", type: "button", text: "⬇ Download Picture", onclick: () => downloadPic(cur) })),
+      aiEl("div", { class: "ai-tweak" }, aiEl("label", { text: "Change the picture?" }), aiEl("div", { class: "ai-trow" }, input, go),
+        aiEl("div", { class: "ai-hint", text: "Examples: make it black and white · zoom in closer · show more of the street" })));
+    pic.classList.remove("hide"); btn.classList.add("hide");
+  };
+  if (aiMem[key]) show(aiMem[key]);
+  btn.onclick = async () => {
+    btn.classList.add("hide"); note.classList.add("hide"); wait.classList.remove("hide");
+    try { const d = await callAi({ prompt: desc }); aiMem[key] = d; show(d); }
+    catch(e){ note.textContent = e.message; note.classList.remove("hide"); btn.textContent = "✨ Try the Realistic AI Image again"; btn.classList.remove("hide"); }
+    wait.classList.add("hide");
+  };
+  return box;
+}
+async function callAi(body){
+  const r = await fetch("/api/aiimage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.data) throw new Error(d.error || d.message || "The picture couldn't be made this time.");
+  return { type: d.type, data: d.data };
+}
+function downloadPic(d){
+  if (!d) return;
+  const bytes = Uint8Array.from(atob(d.data), c => c.charCodeAt(0));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: d.type }));
+  const name = (typeof trip !== "undefined" && trip && trip.label ? "time-machine " + trip.label : "time-machine");
+  a.download = String(name).replace(/[^a-z0-9 _-]+/gi, "").trim().replace(/\s+/g, "-").toLowerCase().slice(0, 50) + "-ai-image." + (d.type.indexOf("jpeg") > -1 ? "jpg" : "png");
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+/* tap any picture to see it bigger (opens where the picture is) */
+let bigPic = null;
+function openBig(imgEl, aiData){
+  const lb = document.getElementById("lwlb"); if (!lb || !imgEl.src) return;
+  bigPic = aiData;
+  document.getElementById("lwlbImg").src = imgEl.src;
+  document.getElementById("lwlbLbl").classList.toggle("hide", !aiData);
+  document.getElementById("lwlbDl").classList.toggle("hide", !aiData);
+  const top = imgEl.getBoundingClientRect().top + window.scrollY;
+  lb.style.height = Math.max(document.documentElement.scrollHeight, top + 1400) + "px";
+  document.getElementById("lwlbIn").style.marginTop = Math.max(0, top - 60) + "px";
+  lb.style.display = "block";
+}
+function closeBig(){ const lb = document.getElementById("lwlb"); if (lb) lb.style.display = "none"; }
+document.addEventListener("click", e => {
+  const t = e.target; if (!t) return;
+  if (t.id === "lwlbX" || t.id === "lwlbImg" || t.id === "lwlb" || t.id === "lwlbIn") closeBig();
+  if (t.id === "lwlbDl") downloadPic(bigPic);
+  if (t.tagName === "IMG" && t.closest && t.closest(".story figure")) openBig(t, null);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeBig(); });
+
 /* ---------- archive photos ---------- */
 async function loadPhotos(d,key){
   const stories=arr(d.stories).slice(0,3);
+  // "See a Realistic AI Image" under each top story, written from the story itself (made only when tapped)
+  stories.forEach((s,i)=>{
+    const box=document.getElementById('story-'+i); if(!box || !s || !s.headline || box.querySelector('.ai-area')) return;
+    const ph=box.querySelector('.ph');
+    const area=aiArea('A realistic news photograph from '+(d.era||'long ago')+' showing: '+String(s.headline).replace(/\*\*/g,'')+'. '+String(s.body||'').replace(/\*\*/g,'').replace(/\s+/g,' ').slice(0,240)+' Make it look like a real photo from that time (black and white for years before the 1950s; for times before cameras existed, a true-to-life scene).');
+    if(ph) ph.after(area); else box.prepend(area);
+  });
   stories.forEach(async (s,i)=>{
     if(!s.photo) return;
     if(s._img===undefined){
