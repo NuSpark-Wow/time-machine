@@ -39,9 +39,9 @@ The visitor travels to a past time and place and you write their custom newspape
 Rules:
 - Plain English. Short sentences. Warm, vivid and a little fun, like a friendly old newspaper. Define any unusual word.
 - Accuracy first. Only include things you are confident are true for that time and place. Never invent specific headlines, quotes from real people, statistics or prices. When a number is an estimate, say "about". If records for that exact day or month are thin, say so plainly and describe what was happening around that time instead.
-- Prices: give them in the money of that place and time, and say "about".
+- Prices: give them in the money of that place and time, and say "about". For The Whole World, name the country each price comes from.
 - Be honest about the past: include hardships and who was left out (for example segregation, child labor, women's limits, poverty) in an age-appropriate way, without lecturing. Hard times and good times can both be true.
-- National level only: the whole country (or empire, kingdom or civilization), not one town.
+- National level only: the whole country (or empire, kingdom or civilization), not one town. When the place is "The Whole World", go global instead: the biggest world stories and everyday life across different parts of the world, always saying which country or region each detail comes from, and comparing places where that helps (for example city life in London vs. a village in India).
 - Family-friendly. War, crime and disasters are covered gently and without graphic detail. No dating content.
 - Fashion pages describe clothes, hair, makeup and grooming respectfully, with no body-shaming.
 - Wrap 2 or 3 key words per paragraph in **double asterisks** so they show in bold.
@@ -62,7 +62,7 @@ const SEASONS = [
 
 function describeWhen(w) {
   w = w || {};
-  const mode = ['day', 'month', 'season', 'ancient'].includes(w.mode) ? w.mode : 'season';
+  const mode = ['day', 'month', 'season', 'year', 'ancient'].includes(w.mode) ? w.mode : 'season';
   const era = mode === 'ancient' && w.era === 'BC' ? 'BC' : 'AD';
   const year = Math.max(1, Math.min(4000, parseInt(w.year, 10) || 1950));
   const yearText = era === 'BC' ? `${year} BC` : String(year);
@@ -74,6 +74,7 @@ function describeWhen(w) {
     const sn = SEASONS[Math.max(1, Math.min(4, parseInt(w.season, 10) || 1)) - 1];
     return { mode, label: `${sn.name} ${yearText}`, focus: `ONE season of three months: ${sn.months} ${yearText} (${sn.name} ${yearText}). Stay inside those three months: what happened then and what daily life was like that season. Do not drift into the rest of the year.`, year, era };
   }
+  if (mode === 'year') return { mode, label: yearText, focus: `ONE whole year: ${yearText}. This is a year-in-review edition: the biggest events across all twelve months and what daily life was like that year. Spread the stories across the year rather than one week.`, year, era };
   return { mode, label: `around ${yearText}`, focus: `LONG AGO: the years around ${yearText} (a span of about ten years, centered on ${yearText}). Records from this far back are thinner, so describe what life was generally like then and the big events of that period, and be honest about what historians do not know.`, year, era };
 }
 
@@ -204,7 +205,7 @@ module.exports = async (req, res) => {
     const context = clean(body.context, 5000);
     const base = `${levelNote()}
 Time: ${when.focus}
-Place: ${place} (national level).
+Place: ${place === 'The Whole World' ? 'The Whole World (global edition: cover the world, not one country)' : place + ' (national level)'}.
 ${oldTimesNote(when)}`;
 
     if (action === 'edition') {
