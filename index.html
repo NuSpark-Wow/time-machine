@@ -953,9 +953,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeBig(); 
 
 /* ---------- archive photos ---------- */
 async function loadPhotos(d,key){
-  const stories=arr(d.stories).slice(0,3);
-  // "See a Realistic AI Image" under each top story, written from the story itself (made only when tapped)
-  stories.forEach((s,i)=>{
+  // same list (and order) as the stories on the page, so each story-N box matches its story
+  const all=arr(d.stories).filter(s=>s&&s.headline), stories=all.slice(0,3);
+  // "See a Realistic AI Image" under EVERY story, written from the story itself (made only when tapped)
+  all.forEach((s,i)=>{
     const box=document.getElementById('story-'+i); if(!box || !s || !s.headline || box.querySelector('.ai-area')) return;
     const ph=box.querySelector('.ph');
     const area=aiArea('A realistic news photograph from '+(d.era||'long ago')+' showing: '+String(s.headline).replace(/\*\*/g,'')+'. '+String(s.body||'').replace(/\*\*/g,'').replace(/\s+/g,' ').slice(0,240)+' Make it look like a real photo from that time (black and white for years before the 1950s; for times before cameras existed, a true-to-life scene).');
