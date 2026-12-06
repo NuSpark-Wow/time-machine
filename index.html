@@ -152,7 +152,7 @@ b,strong{font-weight:700}
 .stephead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .num{width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font:800 18px 'Libre Franklin';flex-shrink:0}
 .stephead h2{font-size:27px}
-.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.modes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
 .modes button{border:2px solid var(--ink);background:var(--paper);border-radius:12px;padding:13px 8px;font-weight:800;font-size:18px;color:var(--ink)}
 .modes button small{display:block;font-weight:500;font-size:15px;color:var(--muted)}
 .modes button.on{background:var(--ink);color:var(--paper2)}
@@ -382,6 +382,7 @@ body.inframe #modal{background:rgba(20,16,10,.6)}
   .wrap{padding:12px}
   .brand h1{font-size:32px}
   .modes{grid-template-columns:repeat(2,1fr)}
+  .modes #mAncient{grid-column:1 / -1}
   .modes button{font-size:15px;padding:10px 4px}
   .modes button small{font-size:13px}
   .sheet{padding:16px 14px}
@@ -405,7 +406,7 @@ body.inframe #modal{background:rgba(20,16,10,.6)}
   <header class="top">
     <div class="brand">
       <h1>The Time Machine</h1>
-      <p>Pick a day, a month, a season or long ago. Read the paper. Feel what life was like.</p>
+      <p>Pick a day, a month, a season, a year or long ago. Read the paper. Feel what life was like.</p>
     </div>
     <div class="top-right">
       <div class="sizes" role="group" aria-label="Text size">
@@ -429,6 +430,7 @@ body.inframe #modal{background:rgba(20,16,10,.6)}
         <button id="mDay" onclick="setMode('day')">A Day<small>like a birthday</small></button>
         <button id="mMonth" onclick="setMode('month')">A Month<small>month and year</small></button>
         <button id="mSeason" class="on" onclick="setMode('season')">A Season<small>3 months</small></button>
+        <button id="mYear" onclick="setMode('year')">A Year<small>the whole year</small></button>
         <button id="mAncient" onclick="setMode('ancient')">Long Ago<small>ancient times</small></button>
       </div>
       <div class="fields">
@@ -445,10 +447,10 @@ body.inframe #modal{background:rgba(20,16,10,.6)}
     <div class="step">
       <div class="stephead"><div class="num">2</div><h2>Where do you want to land?</h2></div>
       <div class="fields">
-        <div class="field"><label for="selPlace">Country</label><select id="selPlace" onchange="placeChange()"></select></div>
+        <div class="field"><label for="selPlace">Country or the whole world</label><select id="selPlace" onchange="placeChange()"></select></div>
         <div class="field" id="fOther" style="display:none;flex:1;min-width:220px"><label for="inOther">Type a country, empire or civilization</label><input id="inOther" type="text" maxlength="80" style="width:100%"></div>
       </div>
-      <p class="hint">Examples: Ancient Rome, Ancient Egypt, the Aztec Empire, Colonial America. We cover the whole country, not one town.</p>
+      <p class="hint">Examples: Ancient Rome, Ancient Egypt, the Aztec Empire, Colonial America. We cover the whole country, not one town, or pick <b>The Whole World</b> for a global edition.</p>
     </div>
 
     <div class="step">
@@ -559,7 +561,7 @@ const SECTIONS = [
   {id:'weekend', ic:'🎡', name:'The Weekend', pages:[['parks','Amusement Parks & Fairs'],['shows','Circuses, Shows & Theater']]}
 ];
 const PAGE = {}; SECTIONS.forEach(s=>s.pages.forEach(([id,title],i)=>PAGE[id]={id,title,sec:s,idx:i}));
-const PLACES = ['United States','Canada','Mexico','Brazil','Argentina','United Kingdom','Ireland','France','Germany','Italy','Spain','Netherlands','Sweden','Poland','Russia','Greece','Turkey','Israel','Egypt','Nigeria','Kenya','South Africa','India','China','Japan','South Korea','Philippines','Australia'];
+const PLACES = ['The Whole World','United States','Canada','Mexico','Brazil','Argentina','United Kingdom','Ireland','France','Germany','Italy','Spain','Netherlands','Sweden','Poland','Russia','Greece','Turkey','Israel','Egypt','Nigeria','Kenya','South Africa','India','China','Japan','South Korea','Philippines','Australia'];
 const NARR = {
   'Grandma Rose':{c:'#9E2A2B',i:'GR'}, 'Grandpa Walt':{c:'#3D6B4F',i:'GW'},
   'Miss Hattie':{c:'#6B4C8A',i:'MH'}, 'Mr. Ray':{c:'#2F5A7A',i:'MR'}
@@ -588,7 +590,7 @@ function buildSetup(){
   $('selMonth').innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
   $('selMonth').onchange=fillDays; $('inYear').oninput=fillDays;
   fillDays();
-  $('selPlace').innerHTML=PLACES.map(p=>`<option>${p}</option>`).join('')+'<option value="__other">Somewhere else (type it)</option>';
+  $('selPlace').innerHTML=PLACES.map(p=>`<option ${p==='United States'?'selected':''}>${p}</option>`).join('')+'<option value="__other">Somewhere else (type it)</option>';
   renderChips(); setMode('season'); setSize(1);
 }
 function fillDays(){
@@ -599,10 +601,10 @@ function fillDays(){
   $('selDay').value=Math.min(keep,n);
 }
 const SEASON_NAMES=['Winter','Spring','Summer','Fall'];
-const LIMITS={day:[1800,'A Day works from 1800 to 2025, when daily records are good enough.'],month:[1500,'A Month works from 1500 to 2025.'],season:[1500,'A Season is 3 months, from 1500 to 2025.'],ancient:[0,'Long Ago covers about ten years around the year you pick, from ancient times (pick BC) up to 1799.']};
+const LIMITS={day:[1800,'A Day works from 1800 to 2025, when daily records are good enough.'],month:[1500,'A Month works from 1500 to 2025.'],season:[1500,'A Season is 3 months, from 1500 to 2025.'],year:[1500,'A Year covers all 12 months, from 1500 to 2025.'],ancient:[0,'Long Ago covers about ten years around the year you pick, from ancient times (pick BC) up to 1799.']};
 function setMode(m){
   mode=m;
-  ['Day','Month','Season','Ancient'].forEach(k=>$('m'+k).classList.toggle('on',k.toLowerCase()===m));
+  ['Day','Month','Season','Year','Ancient'].forEach(k=>$('m'+k).classList.toggle('on',k.toLowerCase()===m));
   $('fMonth').style.display=(m==='day'||m==='month')?'':'none';
   $('fDay').style.display=m==='day'?'':'none';
   $('fSeason').style.display=m==='season'?'':'none';
@@ -633,7 +635,7 @@ function checkWhen(w){
   if(!w.year||w.year<1) return 'Type a year first.';
   if(w.mode==='ancient'){
     if(w.era==='BC' && w.year>4000) return 'Let\'s keep it to 4000 BC or later.';
-    if(w.era==='AD' && w.year>1799) return 'Long Ago goes up to 1799. For later years, pick A Day, A Month or A Season.';
+    if(w.era==='AD' && w.year>1799) return 'Long Ago goes up to 1799. For later years, pick A Day, A Month, A Season or A Year.';
     return '';
   }
   if(w.year>MAX_YEAR) return 'The Time Machine only goes backward. Pick '+MAX_YEAR+' or earlier.';
@@ -700,7 +702,7 @@ function showPaper(firstPage){
 function loadFront(){
   const my=tripId;
   $('mhDate').textContent=trip.label; $('mhPlace').textContent=trip.place; $('mhPrice').textContent=''; $('mhWeather').textContent='';
-  $('mhEdition').textContent={day:'Morning Edition',month:'Month in Review',season:'Season in Review',ancient:'Long Ago Edition'}[trip.when.mode];
+  $('mhEdition').textContent={day:'Morning Edition',month:'Month in Review',season:'Season in Review',year:'Year in Review',ancient:'Long Ago Edition'}[trip.when.mode];
   $('frontTop').innerHTML=loadingHTML('Setting the type...');
   api({action:'edition'}).then(d=>{ if(my!==tripId) return; edition=d; renderFront(d); })
     .catch(e=>{ if(my!==tripId) return; $('frontTop').innerHTML=`<p class="secerr">${esc(e.message)} <button class="btn small" onclick="loadFront()">Try again</button></p>`; });
@@ -982,11 +984,12 @@ function shiftWhen(w,dir){
   const n=Object.assign({},w);
   if(w.mode==='month'){ let m=w.month+dir, y=w.year; if(m<1){m=12;y--;} if(m>12){m=1;y++;} n.month=m; n.year=y; }
   else if(w.mode==='season'){ let q=w.season+dir, y=w.year; if(q<1){q=4;y--;} if(q>4){q=1;y++;} n.season=q; n.year=y; }
+  else if(w.mode==='year'){ n.year=w.year+dir; }
   else if(w.mode==='ancient'){ let s=sortYear(w)+dir*10; if(s===0) s+=dir; n.era=s<0?'BC':'AD'; n.year=Math.abs(s); }
   else return null;
   return checkWhen(n)?null:n;
 }
-const SAME_LABEL={day:'Same day, another year',month:'Same month, another year',season:'Same season, another year',ancient:'Pick another year'};
+const SAME_LABEL={day:'Same day, another year',month:'Same month, another year',season:'Same season, another year',year:'Jump to another year',ancient:'Pick another year'};
 function renderTurn(){
   const pg=PAGE[curPage], sec=pg.sec, other=sec.pages[1-pg.idx];
   let h='';
