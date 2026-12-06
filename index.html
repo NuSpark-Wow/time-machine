@@ -954,7 +954,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeBig(); 
 /* ---------- archive photos ---------- */
 async function loadPhotos(d,key){
   // same list (and order) as the stories on the page, so each story-N box matches its story
-  const all=arr(d.stories).filter(s=>s&&s.headline), stories=all.slice(0,3);
+  const all=arr(d.stories).filter(s=>s&&s.headline), stories=all;
   // "See a Realistic AI Image" under EVERY story, written from the story itself (made only when tapped)
   all.forEach((s,i)=>{
     const box=document.getElementById('story-'+i); if(!box || !s || !s.headline || box.querySelector('.ai-area')) return;
